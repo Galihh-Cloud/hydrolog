@@ -164,19 +164,19 @@ if ($is_admin) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pemakaian Bahan - Hydrolog</title>
+    <title>Pemakaian Bahan Kebun - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
-    <header class="app-header">
+    <header class="app-header" data-role="<?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8'); ?>">
         <div class="header-inner">
-            <a class="brand" href="dashboard.php"><span class="brand-mark" aria-hidden="true">♧</span><span class="brand-name">Hydro<span>log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span></a>
-            <div class="header-actions"><span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8'); ?></span><a class="logout-link" href="../auth/logout.php">Keluar</a></div>
+            <a class="brand" href="dashboard.php"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span class="brand-name">Hydro<span>Log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span></a>
+            <div class="header-actions"><span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars(ucfirst($_SESSION['role']), ENT_QUOTES, 'UTF-8'); ?></span><a class="logout-link" href="../auth/logout.php">Keluar</a></div>
         </div>
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-        <h1 data-eyebrow="<?= $is_admin ? 'Pemakaian Bahan Mitra' : 'Catatan Pemakaian Kebun'; ?>"><?= $is_admin ? 'Pemantauan Pemakaian Bahan Mitra' : 'Pemakaian bahan kebun'; ?></h1>
+        <h1 data-eyebrow="<?= $is_admin ? 'Pemakaian Bahan Mitra' : 'Catatan Pemakaian Kebun'; ?>"><?= $is_admin ? 'Pemantauan Pemakaian Bahan Mitra' : 'Pemakaian Bahan Kebun'; ?></h1>
         <p><?= $is_admin
             ? 'Pantau riwayat penggunaan nutrisi, benih, dan media tanam pada setiap batch budidaya kebun mitra.'
             : 'Catat bahan yang digunakan per batch; stok inventaris kebun Anda akan berkurang otomatis.'; ?></p>
@@ -184,18 +184,18 @@ if ($is_admin) {
         <?php if ($notice): ?><p class="form-message is-success" role="status"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
 
         <?php if (!$is_admin): ?>
-        <h3>Catat pemakaian</h3>
+        <h3>Catat Pemakaian</h3>
         <form method="post">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-            <label>Batch:</label><br><select name="id_batch" required><option value="">Pilih batch</option><?php while ($batch = mysqli_fetch_assoc($batches)): ?><option value="<?= (int) $batch['id_batch']; ?>">Batch #<?= (int) $batch['id_batch']; ?> · <?= htmlspecialchars($batch['nama_tanaman'], ENT_QUOTES, 'UTF-8'); ?></option><?php endwhile; ?></select><br><br>
-            <label>Bahan:</label><br><select name="id_bahan" required><option value="">Pilih bahan</option><?php while ($material = mysqli_fetch_assoc($materials)): ?><option value="<?= (int) $material['id_bahan']; ?>"><?= htmlspecialchars($material['nama_bahan'], ENT_QUOTES, 'UTF-8'); ?> · Stok <?= number_format((float) $material['stok'], 2, ',', '.'); ?> <?= htmlspecialchars($material['satuan'], ENT_QUOTES, 'UTF-8'); ?></option><?php endwhile; ?></select><br><br>
-            <label>Jumlah dipakai:</label><br><input type="number" name="jumlah" min="0.01" step="0.01" required><br><br>
-            <label>Tanggal pemakaian:</label><br><input type="date" name="tanggal" value="<?= date('Y-m-d'); ?>" required><br><br>
-            <button type="submit" name="tambah_pemakaian" value="1">Simpan pemakaian</button>
+            <label>Batch:</label><br><select name="id_batch" required><option value="">-- Pilih Batch --</option><?php while ($batch = mysqli_fetch_assoc($batches)): ?><option value="<?= (int) $batch['id_batch']; ?>">Batch #<?= (int) $batch['id_batch']; ?> · <?= htmlspecialchars($batch['nama_tanaman'], ENT_QUOTES, 'UTF-8'); ?></option><?php endwhile; ?></select><br><br>
+            <label>Bahan:</label><br><select name="id_bahan" required><option value="">-- Pilih Bahan --</option><?php while ($material = mysqli_fetch_assoc($materials)): ?><option value="<?= (int) $material['id_bahan']; ?>"><?= htmlspecialchars($material['nama_bahan'], ENT_QUOTES, 'UTF-8'); ?> · Stok <?= number_format((float) $material['stok'], 2, ',', '.'); ?> <?= htmlspecialchars($material['satuan'], ENT_QUOTES, 'UTF-8'); ?></option><?php endwhile; ?></select><br><br>
+            <label>Jumlah Dipakai:</label><br><input type="number" name="jumlah" min="0.01" step="0.01" required><br><br>
+            <label>Tanggal Pemakaian:</label><br><input type="date" name="tanggal" value="<?= date('Y-m-d'); ?>" required><br><br>
+            <button type="submit" name="tambah_pemakaian" value="1">Simpan Pemakaian</button>
         </form>
         <?php endif; ?>
 
-        <h3>Riwayat pemakaian</h3>
+        <h3>Riwayat Pemakaian</h3>
         <div class="data-table-wrap">
             <table class="data-table data-table-compact">
                 <thead>

@@ -81,6 +81,7 @@ if (isset($_GET['edit'])) {
         mysqli_stmt_close($edit_statement);
     }
 }
+
 $linked_user_id = $edit ? (int) ($edit['id_user'] ?? 0) : 0;
 $accounts = mysqli_prepare(
     $conn,
@@ -98,15 +99,32 @@ if (!mysqli_stmt_execute($accounts)) {
     die('Gagal memuat akun pelanggan: ' . htmlspecialchars(mysqli_stmt_error($accounts), ENT_QUOTES, 'UTF-8'));
 }
 $account_rows = mysqli_stmt_get_result($accounts);
+
 $customers = mysqli_query(
     $conn,
-    'SELECT p.*, u.username
+    'SELECT p.*, u.username,
+            COUNT(pj.id_penjualan) AS total_transaksi
      FROM pelanggan p
      LEFT JOIN users u ON u.id_user = p.id_user
+     LEFT JOIN penjualan pj ON pj.id_pelanggan = p.id_pelanggan
+     GROUP BY p.id_pelanggan
      ORDER BY p.nama_pelanggan'
 );
 if (!$customers) {
     die('Gagal memuat daftar pelanggan: ' . htmlspecialchars(mysqli_error($conn), ENT_QUOTES, 'UTF-8'));
+}
+
+$customer_list = [];
+$linked_account_count = 0;
+$active_buyer_count = 0;
+while ($row_c = mysqli_fetch_assoc($customers)) {
+    $customer_list[] = $row_c;
+    if (!empty($row_c['username'])) {
+        $linked_account_count++;
+    }
+    if ((int) ($row_c['total_transaksi'] ?? 0) > 0) {
+        $active_buyer_count++;
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -114,35 +132,101 @@ if (!$customers) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Pelanggan - Hydrolog</title>
+    <title>Data Pelanggan - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
-    <header class="app-header">
-        <div class="header-inner"><a class="brand" href="dashboard.php"><span class="brand-mark" aria-hidden="true">♧</span><span class="brand-name">Hydro<span>log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span></a><div class="header-actions"><span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8'); ?></span><a class="logout-link" href="../auth/logout.php">Keluar</a></div></div>
+    <header class="app-header" data-role="<?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8'); ?>">
+        <div class="header-inner">
+            <a class="brand" href="dashboard.php">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+                <span class="brand-name">Hydro<span>Log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span>
+            </a>
+            <div class="header-actions">
+                <span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars(ucfirst($_SESSION['role']), ENT_QUOTES, 'UTF-8'); ?></span>
+                <a class="logout-link" href="../auth/logout.php">Keluar</a>
+            </div>
+        </div>
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-        <h1 data-eyebrow="Data Pelanggan &amp; Kontak">Data pelanggan</h1>
-        <p>Kelola kontak pelanggan penjualan dan hubungkan akun portal pelanggan bila tersedia.</p>
+        <h1 data-eyebrow="Data Pelanggan &amp; Kontak">Data Pelanggan</h1>
+        <p>Kelola kontak pelanggan penjualan, alamat pengiriman, dan hubungkan akun portal pelanggan bila tersedia.</p>
+
+        <section class="dashboard-stats" style="margin-bottom:24px;" aria-label="Ringkasan data pelanggan">
+            <article class="dashboard-stat">
+                <span class="dashboard-stat-label">Total Pelanggan</span>
+                <strong><?= number_format(count($customer_list)); ?></strong>
+                <span class="dashboard-stat-note">Pelanggan terdaftar di sistem</span>
+            </article>
+            <article class="dashboard-stat">
+                <span class="dashboard-stat-label">Akun Portal Aktif</span>
+                <strong><?= number_format($linked_account_count); ?></strong>
+                <span class="dashboard-stat-note">Terhubung dengan akun login pelanggan</span>
+            </article>
+            <article class="dashboard-stat">
+                <span class="dashboard-stat-label">Pelanggan Bertransaksi</span>
+                <strong><?= number_format($active_buyer_count); ?></strong>
+                <span class="dashboard-stat-note">Memiliki minimal 1 riwayat pesanan</span>
+            </article>
+        </section>
+
         <?php if ($error): ?><p class="form-message is-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
         <?php if ($notice): ?><p class="form-message is-success" role="status"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
-        <h3><?= $edit ? 'Ubah pelanggan' : 'Tambah pelanggan'; ?></h3>
+
+        <h3><?= $edit ? 'Ubah Data Pelanggan' : 'Tambah Pelanggan Baru'; ?></h3>
         <form method="post">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <?php if ($edit): ?><input type="hidden" name="id_pelanggan" value="<?= (int) $edit['id_pelanggan']; ?>"><?php endif; ?>
-            <label>Akun portal (opsional):</label><br><select name="id_user"><option value="0">Tanpa akun portal</option><?php if ($account_rows): while ($account = mysqli_fetch_assoc($account_rows)): ?><option value="<?= (int) $account['id_user']; ?>" <?= (int) ($edit['id_user'] ?? 0) === (int) $account['id_user'] ? 'selected' : ''; ?>><?= htmlspecialchars($account['nama'] . ' · ' . $account['username'], ENT_QUOTES, 'UTF-8'); ?></option><?php endwhile; endif; ?></select><br><br>
-            <label>Nama pelanggan:</label><br><input type="text" name="nama_pelanggan" maxlength="100" required value="<?= htmlspecialchars($edit['nama_pelanggan'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br><br>
-            <label>Jenis pelanggan:</label><br><input type="text" name="jenis" maxlength="30" placeholder="Contoh: Restoran, Pasar" value="<?= htmlspecialchars($edit['jenis'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br><br>
-            <label>Kontak:</label><br><input type="text" name="kontak" maxlength="20" value="<?= htmlspecialchars($edit['kontak'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br><br>
-            <label>Alamat:</label><br><textarea name="alamat" rows="3" maxlength="4000"><?= htmlspecialchars($edit['alamat'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea><br><br>
-            <button type="submit" name="simpan_pelanggan" value="1">Simpan pelanggan</button><?php if ($edit): ?><a href="pelanggan_admin.php">Batal</a><?php endif; ?>
+            <label>Akun Portal (Opsional):</label><br><select name="id_user"><option value="0">Tanpa akun portal</option><?php if ($account_rows): while ($account = mysqli_fetch_assoc($account_rows)): ?><option value="<?= (int) $account['id_user']; ?>" <?= (int) ($edit['id_user'] ?? 0) === (int) $account['id_user'] ? 'selected' : ''; ?>><?= htmlspecialchars($account['nama'] . ' · @' . $account['username'], ENT_QUOTES, 'UTF-8'); ?></option><?php endwhile; endif; ?></select><br><br>
+            <label>Nama Pelanggan:</label><br><input type="text" name="nama_pelanggan" maxlength="100" required value="<?= htmlspecialchars($edit['nama_pelanggan'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br><br>
+            <label>Jenis Pelanggan:</label><br><input type="text" name="jenis" maxlength="30" placeholder="Contoh: Individu, Restoran, Pasar" value="<?= htmlspecialchars($edit['jenis'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br><br>
+            <label>Nomor Kontak / WhatsApp:</label><br><input type="text" name="kontak" maxlength="20" placeholder="Contoh: 081234567890" value="<?= htmlspecialchars($edit['kontak'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br><br>
+            <label>Alamat Pengiriman:</label><br><textarea name="alamat" rows="3" maxlength="4000" placeholder="Alamat lengkap pelanggan"><?= htmlspecialchars($edit['alamat'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea><br><br>
+            <button type="submit" name="simpan_pelanggan" value="1">Simpan Pelanggan</button><?php if ($edit): ?><a href="pelanggan_admin.php">Batal</a><?php endif; ?>
         </form>
-        <h3>Daftar pelanggan</h3>
+
+        <h3>Daftar Pelanggan</h3>
         <div class="data-table-wrap"><table class="data-table data-table-compact">
-            <thead><tr><th>Nama</th><th>Jenis</th><th>Kontak</th><th>Akun portal</th><th>Aksi</th></tr></thead>
-            <tbody><?php if (mysqli_num_rows($customers) === 0): ?><tr><td colspan="5">Belum ada data pelanggan.</td></tr><?php endif; ?>
-            <?php while ($customer = mysqli_fetch_assoc($customers)): ?><tr><td><?= htmlspecialchars($customer['nama_pelanggan'], ENT_QUOTES, 'UTF-8'); ?></td><td><?= htmlspecialchars($customer['jenis'] ?? '—', ENT_QUOTES, 'UTF-8'); ?></td><td><?= htmlspecialchars($customer['kontak'] ?? '—', ENT_QUOTES, 'UTF-8'); ?></td><td><?= htmlspecialchars($customer['username'] ?? 'Tidak terhubung', ENT_QUOTES, 'UTF-8'); ?></td><td><a href="pelanggan_admin.php?edit=<?= (int) $customer['id_pelanggan']; ?>">Edit</a><form method="post" class="inline-action-form" onsubmit="return confirm('Hapus pelanggan ini?');"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>"><input type="hidden" name="id_pelanggan" value="<?= (int) $customer['id_pelanggan']; ?>"><button type="submit" name="hapus_pelanggan" value="1">Hapus</button></form></td></tr><?php endwhile; ?>
+            <thead>
+                <tr>
+                    <th>Nama Pelanggan</th>
+                    <th>Jenis</th>
+                    <th>Kontak</th>
+                    <th>Alamat</th>
+                    <th>Akun Portal</th>
+                    <th>Transaksi</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (empty($customer_list)): ?>
+                    <tr><td colspan="7">Belum ada data pelanggan.</td></tr>
+                <?php endif; ?>
+                <?php foreach ($customer_list as $customer): ?>
+                    <tr>
+                        <td><strong><?= htmlspecialchars($customer['nama_pelanggan'], ENT_QUOTES, 'UTF-8'); ?></strong></td>
+                        <td><?= htmlspecialchars($customer['jenis'] ?: 'Individu', ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?= htmlspecialchars($customer['kontak'] ?? '—', ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td><?= htmlspecialchars($customer['alamat'] ?? '—', ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td>
+                            <?php if (!empty($customer['username'])): ?>
+                                <span class="table-status is-complete">@<?= htmlspecialchars($customer['username'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <?php else: ?>
+                                <span class="table-status">Tidak Terhubung</span>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= (int) ($customer['total_transaksi'] ?? 0); ?> pesanan</td>
+                        <td>
+                            <a href="pelanggan_admin.php?edit=<?= (int) $customer['id_pelanggan']; ?>">Edit</a>
+                            <form method="post" class="inline-action-form" onsubmit="return confirm('Yakin ingin menghapus pelanggan ini?');">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                                <input type="hidden" name="id_pelanggan" value="<?= (int) $customer['id_pelanggan']; ?>">
+                                <button type="submit" name="hapus_pelanggan" value="1">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
             </tbody>
         </table></div>
     </main>

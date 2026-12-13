@@ -178,18 +178,18 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ringkasan - Hydrolog</title>
+    <title>Ringkasan - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
-    <header class="app-header">
+    <header class="app-header" data-role="<?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8'); ?>">
         <div class="header-inner">
             <a class="brand" href="dashboard.php">
-                <span class="brand-mark" aria-hidden="true">♧</span>
-                <span class="brand-name">Hydro<span>log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span>
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+                <span class="brand-name">Hydro<span>Log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span>
             </a>
             <div class="header-actions">
-                <span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8'); ?></span>
+                <span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars(ucfirst($_SESSION['role']), ENT_QUOTES, 'UTF-8'); ?></span>
                 <a class="logout-link" href="../auth/logout.php">Keluar</a>
             </div>
         </div>
@@ -199,7 +199,7 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
         <section class="dashboard-intro">
             <div>
                 <span class="eyebrow"><?= $is_admin ? 'Ringkasan Platform' : 'Ringkasan Kebun'; ?></span>
-                <h1>Selamat datang, <?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?></h1>
+                <h1>Selamat Datang, <?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?></h1>
                 <p><?= $is_admin
                     ? 'Pantau verifikasi mitra petani, transaksi marketplace, SLA komplain kebun, dan pendapatan platform.'
                     : 'Pantau siklus tanam, kondisi nutrisi, komplain pelanggan, dan kapasitas kebun Anda.'; ?></p>
@@ -296,7 +296,7 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
                             <h2>Transaksi &amp; Monetisasi Terbaru</h2>
                             <p>Biaya layanan pembeli &amp; komisi mitra platform.</p>
                         </div>
-                        <a href="pesanan.php">Semua pesanan <span aria-hidden="true">→</span></a>
+                        <a href="pesanan.php">Semua Pesanan <span aria-hidden="true">→</span></a>
                     </div>
                     <div class="dashboard-table-wrap">
                         <table class="dashboard-table">
@@ -334,7 +334,7 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
                             <h2>Status Mitra Petani</h2>
                             <p>Pantau status mitra, paket langganan &amp; kebun yang perlu verifikasi/beku.</p>
                         </div>
-                        <a href="petani_admin.php">Kelola mitra <span aria-hidden="true">→</span></a>
+                        <a href="petani_admin.php">Kelola Mitra <span aria-hidden="true">→</span></a>
                     </div>
                     <div class="dashboard-table-wrap">
                         <table class="dashboard-table">
@@ -374,7 +374,7 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
                         <h2>Batch Tanam Terbaru</h2>
                         <p>Lihat perkembangan siklus dan estimasi panen.</p>
                     </div>
-                    <a href="batch.php">Semua batch <span aria-hidden="true">→</span></a>
+                    <a href="batch.php">Semua Batch <span aria-hidden="true">→</span></a>
                 </div>
                 <div class="dashboard-table-wrap">
                     <table class="dashboard-table">
@@ -414,7 +414,7 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
                         <h2>Monitoring Nutrisi</h2>
                         <p>Pencatatan kondisi terbaru.</p>
                     </div>
-                    <a href="monitoring.php">Buka monitoring <span aria-hidden="true">→</span></a>
+                    <a href="monitoring.php">Buka Monitoring <span aria-hidden="true">→</span></a>
                 </div>
                 <div class="dashboard-monitoring-list">
                     <?php if (mysqli_num_rows($recent_monitoring) === 0): ?>
@@ -440,9 +440,9 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
                 <div class="dashboard-panel-heading">
                     <div>
                         <h2>Panen Terbaru</h2>
-                        <p>Hasil panen aktual yang tercatat per lot.</p>
+                        <p>Hasil panen aktual yang tercatat per batch.</p>
                     </div>
-                    <a href="panen.php">Semua panen <span aria-hidden="true">→</span></a>
+                    <a href="panen.php">Semua Panen <span aria-hidden="true">→</span></a>
                 </div>
                 <div class="dashboard-table-wrap">
                     <table class="dashboard-table">
@@ -463,7 +463,7 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
                                         <td><?= date('d/m/Y', strtotime($harvest['tgl_panen'])); ?></td>
                                         <td>
                                             <strong><?= htmlspecialchars($harvest['nama_tanaman'], ENT_QUOTES, 'UTF-8'); ?></strong>
-                                            <span>Batch #<?= (int) $harvest['id_batch']; ?> · Lot #<?= (int) $harvest['id_panen']; ?></span>
+                                            <span>Batch #<?= (int) $harvest['id_batch']; ?> · Panen #<?= (int) $harvest['id_panen']; ?></span>
                                         </td>
                                         <td><?= number_format((float) $harvest['berat_kg'], 2, ',', '.'); ?> kg</td>
                                         <td><?= htmlspecialchars($harvest['grade'] ?: '—', ENT_QUOTES, 'UTF-8'); ?></td>

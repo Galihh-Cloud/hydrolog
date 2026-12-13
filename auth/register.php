@@ -138,15 +138,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
 </head>
 <body class="login-page register-page">
     <section class="login-story">
-        <a class="brand login-brand" href="../index.php" aria-label="HydroLog beranda">
-            <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" focusable="false"><path d="M19.5 4.5c-7 .2-11.8 3.8-11.8 9 0 2.5 1.7 4.3 4.1 4.3 5.1 0 7.5-6.2 7.7-13.3Z"></path><path d="m5 20 9.2-9.2"></path></svg>
-            </span>
-            <span class="brand-name">Hydro<span>log</span></span>
+        <a class="brand login-brand" href="../index.php" aria-label="Beranda HydroLog">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+            <span class="brand-name">Hydro<span>Log</span><small style="color: rgb(255 255 255 / 72%);">MANAJEMEN &amp; TRACEABILITY</small></span>
         </a>
         <div class="story-content">
             <div class="story-copy">
-                <h1>Ekosistem hidroponik dari kebun ke meja Anda.</h1>
+                <h1>Ekosistem Hidroponik dari Kebun ke Meja Anda.</h1>
                 <p>Daftar sebagai pelanggan untuk memesan sayur segar, atau bergabung sebagai mitra petani untuk mencatat budidaya dan menjual hasil panen.</p>
             </div>
         </div>
@@ -156,7 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
         <section class="login-card register-card">
             <img class="login-mascot" src="../assets/images/hydrolog-mascot.png" alt="" aria-hidden="true">
             <p class="login-eyebrow">PENDAFTARAN AKUN</p>
-            <h2>Buat akun baru</h2>
+            <h2>Buat Akun Baru</h2>
             <p class="login-description">Pilih peran Anda di HydroLog</p>
             <?php if ($error): ?>
                 <p class="login-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
@@ -166,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
 
                 <div class="register-form-grid">
                     <div class="register-field register-field-full">
-                        <label for="tipe_akun">Daftar sebagai</label>
+                        <label for="tipe_akun">Daftar Sebagai</label>
                         <select id="tipe_akun" name="tipe_akun">
                             <option value="pelanggan" <?= $tipe_akun === 'pelanggan' ? 'selected' : ''; ?>>Pelanggan (Pembeli Hasil Panen)</option>
                             <option value="petani_mitra" <?= $tipe_akun === 'petani_mitra' ? 'selected' : ''; ?>>Mitra Petani (Budidaya &amp; Penjual)</option>
@@ -174,12 +172,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
                     </div>
 
                     <div class="register-field">
-                        <label for="nama">Nama lengkap</label>
+                        <label for="nama">Nama Lengkap</label>
                         <input id="nama" type="text" name="nama" autocomplete="name" maxlength="100" placeholder="Masukkan nama lengkap" value="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
 
                     <div class="register-field">
-                        <label for="username">Nama pengguna</label>
+                        <label for="username">Nama Pengguna</label>
                         <input id="username" type="text" name="username" autocomplete="username" minlength="3" maxlength="50" placeholder="Buat nama pengguna" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>" required>
                     </div>
 
@@ -201,17 +199,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
                     </div>
 
                     <div class="register-field">
-                        <label for="password">Kata sandi</label>
+                        <label for="password">Kata Sandi</label>
                         <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Minimal 8 karakter" required>
                     </div>
 
                     <div class="register-field">
-                        <label for="password_confirmation">Ulangi kata sandi</label>
+                        <label for="password_confirmation">Ulangi Kata Sandi</label>
                         <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Ulangi kata sandi" required>
                     </div>
                 </div>
 
-                <button type="submit" name="register">Buat akun <span aria-hidden="true">→</span></button>
+                <button type="submit" name="register">Buat Akun <span aria-hidden="true">→</span></button>
             </form>
             <p class="login-signup">Sudah punya akun? <a href="login.php">Masuk</a></p>
         </section>

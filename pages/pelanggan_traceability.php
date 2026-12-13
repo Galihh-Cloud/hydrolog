@@ -19,7 +19,7 @@ $orders = $order_data['orders'];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Traceability Produk - Hydrolog</title>
+    <title>Traceability Produk - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
@@ -30,21 +30,23 @@ $orders = $order_data['orders'];
             <div>
                 <span class="eyebrow">Asal Produk</span>
                 <h1>Riwayat Pembelian &amp; Traceability</h1>
-                <p>Setiap item pada pesanan Anda terhubung langsung ke lot panen dan batch budidayanya.</p>
+                <p>Setiap item pada pesanan Anda terhubung langsung ke hasil panen dan batch budidayanya.</p>
             </div>
-            <a class="dashboard-primary-action" href="pelanggan_pesanan.php">Lihat Status Pesanan</a>
+            <div class="dashboard-intro-actions">
+                <a class="dashboard-primary-action" href="pelanggan_pesanan.php">Lihat Status Pesanan</a>
+            </div>
         </section>
 
         <section class="customer-section" aria-labelledby="customer-history-title">
             <div class="dashboard-section-heading">
                 <div>
-                    <h2 id="customer-history-title">Detail Lot &amp; Batch Panen</h2>
+                    <h2 id="customer-history-title">Detail Hasil &amp; Batch Panen</h2>
                     <p>Jejak tanggal panen, grade, berat, dan harga per kg untuk setiap transaksi.</p>
                 </div>
             </div>
             <?php if (!$orders): ?>
                 <article class="dashboard-panel customer-empty">
-                    <h3>Belum ada transaksi</h3>
+                    <h3>Belum Ada Transaksi</h3>
                     <p>Riwayat pembelian dan informasi traceability akan muncul di sini setelah transaksi tercatat.</p>
                 </article>
             <?php else: ?>

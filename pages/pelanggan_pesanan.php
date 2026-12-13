@@ -102,7 +102,7 @@ mysqli_stmt_close($stmt_komplain);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pesanan &amp; Komplain - Hydrolog</title>
+    <title>Pesanan &amp; Komplain - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
@@ -115,7 +115,9 @@ mysqli_stmt_close($stmt_komplain);
                 <h1>Status Pesanan &amp; Pusat Komplain</h1>
                 <p>Pantau proses pengiriman atau ajukan komplain langsung ke kebun penjual jika kualitas hasil panen tidak sesuai.</p>
             </div>
-            <a class="dashboard-primary-action" href="pelanggan_katalog.php">Pesan Hasil Panen</a>
+            <div class="dashboard-intro-actions">
+                <a class="dashboard-primary-action" href="pelanggan_katalog.php">Pesan Hasil Panen</a>
+            </div>
         </section>
 
         <section class="customer-section" aria-labelledby="orders-title">
@@ -134,7 +136,7 @@ mysqli_stmt_close($stmt_komplain);
 
             <?php if (!$orders): ?>
                 <article class="dashboard-panel customer-empty">
-                    <h3>Belum ada pesanan</h3>
+                    <h3>Belum Ada Pesanan</h3>
                     <p>Status pesanan dan informasi pengiriman akan muncul di sini setelah Anda membuat pesanan.</p>
                 </article>
             <?php else: ?>
@@ -155,7 +157,7 @@ mysqli_stmt_close($stmt_komplain);
                             <div class="customer-shipping-details">
                                 <span class="table-status <?= $status_class; ?>"><?= htmlspecialchars($order['status'], ENT_QUOTES, 'UTF-8'); ?></span>
                                 <p><strong>Kurir:</strong> <?= htmlspecialchars($order['kurir'] ?: 'Menunggu penugasan kurir', ENT_QUOTES, 'UTF-8'); ?></p>
-                                <p><strong>Nomor resi:</strong> <?= htmlspecialchars($order['resi'] ?: 'Belum tersedia', ENT_QUOTES, 'UTF-8'); ?></p>
+                                <p><strong>Nomor Resi:</strong> <?= htmlspecialchars($order['resi'] ?: 'Belum tersedia', ENT_QUOTES, 'UTF-8'); ?></p>
                                 <?php if ($order['catatan']): ?>
                                     <p><strong>Catatan:</strong> <?= htmlspecialchars($order['catatan'], ENT_QUOTES, 'UTF-8'); ?></p>
                                 <?php endif; ?>

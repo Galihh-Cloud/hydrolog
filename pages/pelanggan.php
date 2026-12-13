@@ -35,21 +35,23 @@ $notifications = array_slice($notifications, 0, 3, true);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Pelanggan - Hydrolog</title>
+    <title>Portal Pelanggan - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
     <?php pelanggan_render_header(basename($_SERVER['PHP_SELF'])); ?>
 
     <main class="page-content customer-content">
-        <section class="dashboard-intro customer-intro">
+        <section class="dashboard-intro customer-intro" style="align-items: flex-end;">
             <div>
                 <span class="eyebrow">Portal Pelanggan</span>
-                <h1>Selamat datang, <?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?></h1>
+                <h1>Selamat Datang, <?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?></h1>
                 <p>Pesan hasil panen segar langsung dari kebun mitra, lacak pengiriman, dan pantau asal batch produk Anda.</p>
             </div>
-            <img class="dashboard-intro-mascot" src="../assets/images/hydrolog-mascot.png" alt="" aria-hidden="true">
-            <a class="dashboard-primary-action" href="pelanggan_katalog.php">Pesan Hasil Panen</a>
+            <img class="dashboard-intro-mascot" style="margin-bottom: -28px;" src="../assets/images/hydrolog-mascot.png" alt="" aria-hidden="true">
+            <div class="dashboard-intro-actions">
+                <a class="dashboard-primary-action" href="pelanggan_katalog.php">Pesan Hasil Panen</a>
+            </div>
         </section>
 
         <section class="dashboard-stats customer-stats" aria-label="Ringkasan pembelian">
@@ -64,7 +66,7 @@ $notifications = array_slice($notifications, 0, 3, true);
                 <span class="dashboard-stat-note">Sedang diproses, dikemas, atau dikirim</span>
             </article>
             <article class="dashboard-stat">
-                <span class="dashboard-stat-label">Lot Produk Terlacak</span>
+                <span class="dashboard-stat-label">Batch Produk Terlacak</span>
                 <strong><?= number_format($item_count); ?></strong>
                 <span class="dashboard-stat-note">Detail hasil panen pada transaksi Anda</span>
             </article>
@@ -77,7 +79,7 @@ $notifications = array_slice($notifications, 0, 3, true);
                         <h2>Pesanan Terbaru</h2>
                         <p>Status transaksi terakhir Anda.</p>
                     </div>
-                    <a href="pelanggan_pesanan.php">Semua pesanan <span aria-hidden="true">→</span></a>
+                    <a href="pelanggan_pesanan.php">Semua Pesanan <span aria-hidden="true">→</span></a>
                 </div>
                 <div class="dashboard-table-wrap">
                     <table class="dashboard-table">
@@ -117,13 +119,13 @@ $notifications = array_slice($notifications, 0, 3, true);
             <article class="dashboard-panel">
                 <div class="dashboard-panel-heading">
                     <div>
-                        <h2>Notifikasi Terbaru</h2>
-                        <p>Pembaruan status pesanan terakhir.</p>
+                        <h2>Status Pesanan Terbaru</h2>
+                        <p>Pembaruan status pengiriman terakhir.</p>
                     </div>
-                    <a href="pelanggan_notifikasi.php">Semua notifikasi <span aria-hidden="true">→</span></a>
+                    <a href="pelanggan_notifikasi.php">Semua Status <span aria-hidden="true">→</span></a>
                 </div>
                 <?php if (!$notifications): ?>
-                    <p class="dashboard-empty">Belum ada notifikasi pesanan.</p>
+                    <p class="dashboard-empty">Belum ada pembaruan status pesanan.</p>
                 <?php else: ?>
                     <div class="customer-notification-list">
                         <?php foreach ($notifications as $id_penjualan => $notification): ?>

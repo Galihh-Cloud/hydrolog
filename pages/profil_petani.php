@@ -182,18 +182,18 @@ if ($is_aktif) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profil Petani - Hydrolog</title>
+    <title>Profil Petani - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
-    <header class="app-header">
+    <header class="app-header" data-role="<?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8'); ?>">
         <div class="header-inner">
             <a class="brand" href="dashboard.php">
-                <span class="brand-mark" aria-hidden="true">♧</span>
-                <span class="brand-name">Hydro<span>log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span>
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+                <span class="brand-name">Hydro<span>Log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span>
             </a>
             <div class="header-actions">
-                <span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · petani</span>
+                <span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars(ucfirst($_SESSION['role']), ENT_QUOTES, 'UTF-8'); ?></span>
                 <a class="logout-link" href="../auth/logout.php">Keluar</a>
             </div>
         </div>
@@ -203,9 +203,14 @@ if ($is_aktif) {
     <main class="page-content">
         <section class="dashboard-intro">
             <div>
-                <span class="eyebrow">Identitas Mitra &amp; Paket Langganan</span>
-                <h1>Profil petani &amp; kebun</h1>
-                <p>Informasi kebun ini akan ditampilkan kepada pelanggan di katalog hasil panen.</p>
+                <span class="eyebrow">Identitas Mitra &amp; Kebun</span>
+                <h1>Profil Petani &amp; Kebun</h1>
+                <p>Lengkapi profil kebun Anda agar tampil tepercaya di katalog hasil panen pelanggan.</p>
+            </div>
+            <div class="dashboard-intro-actions">
+                <a class="dashboard-primary-action" href="#paket-pro">
+                    <?= $is_pro ? '★ Paket Pro Aktif' : 'Lihat Paket Langganan'; ?>
+                </a>
             </div>
         </section>
 
@@ -221,12 +226,57 @@ if ($is_aktif) {
             <p class="form-message is-success" role="status"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p>
         <?php endif; ?>
 
-        <!-- KARTU PAKET FREEMIUM / LANGGANAN PRO PETANI -->
+        <!-- KARTU UTAMA: PROFIL PETANI & KEBUN -->
+        <form method="post" enctype="multipart/form-data" class="dashboard-panel farmer-profile-form" style="max-width:none; margin-bottom:24px;">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+
+            <div class="farmer-profile-head">
+                <?php if (!empty($profil['foto_profil'])): ?>
+                    <img class="farmer-avatar" src="../assets/images/profil/<?= htmlspecialchars($profil['foto_profil'], ENT_QUOTES, 'UTF-8'); ?>" alt="Foto Kebun">
+                <?php else: ?>
+                    <div class="farmer-avatar farmer-avatar-initial"><?= htmlspecialchars($inisial, ENT_QUOTES, 'UTF-8'); ?></div>
+                <?php endif; ?>
+                <div class="farmer-profile-identity">
+                    <h2 class="farmer-profile-name">
+                        <?= htmlspecialchars($profil['nama_kebun'] ?: $profil['nama'], ENT_QUOTES, 'UTF-8'); ?>
+                        <?php if ($is_pro): ?>
+                            <span class="farmer-pro-badge">★ Terverifikasi Unggul</span>
+                        <?php endif; ?>
+                    </h2>
+                    <p class="farmer-profile-username">@<?= htmlspecialchars($profil['username'], ENT_QUOTES, 'UTF-8'); ?> · Paket <?= $is_pro ? 'Pro' : 'Gratis'; ?></p>
+                    <span class="table-status <?= htmlspecialchars($badge_class, ENT_QUOTES, 'UTF-8'); ?>">
+                        <?= htmlspecialchars($badge_label, ENT_QUOTES, 'UTF-8'); ?>
+                    </span>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; grid-column:1 / -1;">
+                <label class="farmer-field">Foto Profil / Logo Kebun (Opsional, maks 2MB)
+                    <input type="file" name="foto_profil" accept="image/png,image/jpeg,image/webp">
+                </label>
+                <label class="farmer-field">Nama Lengkap Petani
+                    <input type="text" name="nama" maxlength="100" required value="<?= htmlspecialchars($profil['nama'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                </label>
+                <label class="farmer-field">Nama Kebun
+                    <input type="text" name="nama_kebun" maxlength="150" required placeholder="Contoh: Kebun Hidroponik Bandung Asri" value="<?= htmlspecialchars($profil['nama_kebun'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                </label>
+                <label class="farmer-field">Nomor Kontak / WhatsApp
+                    <input type="text" name="kontak" maxlength="50" required placeholder="Contoh: 081234567890" value="<?= htmlspecialchars($profil['kontak'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
+                </label>
+            </div>
+            <label class="farmer-field farmer-field-wide">Alamat Lokasi Kebun
+                <textarea name="alamat_kebun" rows="3" required placeholder="Alamat kebun produksi"><?= htmlspecialchars($profil['alamat_kebun'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
+            </label>
+
+            <button class="form-submit farmer-submit" style="max-width:220px;" type="submit" name="simpan_profil" value="1">Simpan Profil</button>
+        </form>
+
+        <!-- KARTU SEKUNDER: PAKET LANGGANAN & UPGRADE PRO -->
         <article id="paket-pro" class="dashboard-panel farmer-package <?= $is_pro ? 'is-pro' : 'is-free'; ?>">
             <div class="farmer-package-grid">
                 <div class="farmer-package-info">
                     <span class="eyebrow"><?= $is_pro ? '★ PAKET AKTIF: MITRA PRO' : 'PAKET SAAT INI: GRATIS (STARTER)'; ?></span>
-                    <h2 class="farmer-package-title">
+                    <h2 class="farmer-package-title" style="font-size:20px;">
                         <?= $is_pro ? 'Terverifikasi Unggul (Pro)' : 'Paket Budidaya Dasar (Gratis)'; ?>
                     </h2>
                     <?php if ($is_pro): ?>
@@ -243,7 +293,7 @@ if ($is_aktif) {
                         </div>
                     <?php else: ?>
                         <p class="farmer-package-note">
-                            Anda menggunakan paket gratis (maksimal <strong><?= $batas_gratis; ?> instalasi</strong>). Upgrade ke <strong>Paket Pro (Rp <?= number_format($harga_pro, 0, ',', '.'); ?> / bulan)</strong> untuk membuka:
+                            Anda menggunakan paket gratis (maksimal <strong><?= $batas_gratis; ?> instalasi</strong>). Upgrade ke <strong>Paket Pro (Rp <?= number_format($harga_pro, 0, ',', '.'); ?> / bulan)</strong> untuk membuka fitur tambahan:
                         </p>
                         <ul class="farmer-benefit-list">
                             <li>Instalasi hidroponik <strong>lebih dari <?= $batas_gratis; ?> unit (Unlimited)</strong></li>
@@ -341,48 +391,6 @@ if ($is_aktif) {
                 </div>
             <?php endif; ?>
         </article>
-
-        <form method="post" enctype="multipart/form-data" class="dashboard-panel farmer-profile-form">
-            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-
-            <div class="farmer-profile-head">
-                <?php if (!empty($profil['foto_profil'])): ?>
-                    <img class="farmer-avatar" src="../assets/images/profil/<?= htmlspecialchars($profil['foto_profil'], ENT_QUOTES, 'UTF-8'); ?>" alt="Foto Kebun">
-                <?php else: ?>
-                    <div class="farmer-avatar farmer-avatar-initial"><?= htmlspecialchars($inisial, ENT_QUOTES, 'UTF-8'); ?></div>
-                <?php endif; ?>
-                <div class="farmer-profile-identity">
-                    <h2 class="farmer-profile-name">
-                        <?= htmlspecialchars($profil['nama_kebun'] ?: $profil['nama'], ENT_QUOTES, 'UTF-8'); ?>
-                        <?php if ($is_pro): ?>
-                            <span class="farmer-pro-badge">★ Terverifikasi Unggul</span>
-                        <?php endif; ?>
-                    </h2>
-                    <p class="farmer-profile-username">@<?= htmlspecialchars($profil['username'], ENT_QUOTES, 'UTF-8'); ?></p>
-                    <span class="table-status <?= htmlspecialchars($badge_class, ENT_QUOTES, 'UTF-8'); ?>">
-                        <?= htmlspecialchars($badge_label, ENT_QUOTES, 'UTF-8'); ?>
-                    </span>
-                </div>
-            </div>
-
-            <label class="farmer-field">Foto Profil / Logo Kebun (Opsional, maks 2MB)
-                <input type="file" name="foto_profil" accept="image/png,image/jpeg,image/webp">
-            </label>
-            <label class="farmer-field">Nama Lengkap Petani
-                <input type="text" name="nama" maxlength="100" required value="<?= htmlspecialchars($profil['nama'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-            </label>
-            <label class="farmer-field">Nama Kebun
-                <input type="text" name="nama_kebun" maxlength="150" required placeholder="Contoh: Kebun Hidroponik Bandung Asri" value="<?= htmlspecialchars($profil['nama_kebun'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-            </label>
-            <label class="farmer-field">Nomor Kontak / WhatsApp
-                <input type="text" name="kontak" maxlength="50" required placeholder="Contoh: 081234567890" value="<?= htmlspecialchars($profil['kontak'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
-            </label>
-            <label class="farmer-field farmer-field-wide">Alamat Lokasi Kebun
-                <textarea name="alamat_kebun" rows="3" required placeholder="Alamat kebun produksi"><?= htmlspecialchars($profil['alamat_kebun'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
-            </label>
-
-            <button class="form-submit farmer-submit" type="submit" name="simpan_profil" value="1">Simpan Profil</button>
-        </form>
     </main>
 </body>
 </html>

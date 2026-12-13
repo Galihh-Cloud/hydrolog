@@ -48,7 +48,7 @@ function render_app_navigation(string $current_page): void
             'pelanggan_katalog.php' => 'Katalog',
             'pelanggan_pesanan.php' => 'Pesanan & Komplain',
             'pelanggan_traceability.php' => 'Traceability',
-            'pelanggan_notifikasi.php' => 'Notifikasi',
+            'pelanggan_notifikasi.php' => 'Status',
             'pelanggan_profil.php' => 'Profil',
             'pelanggan_bantuan.php' => 'Bantuan',
         ],

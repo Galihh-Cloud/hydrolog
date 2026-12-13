@@ -7,27 +7,61 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-$is_admin = $_SESSION['role'] === 'admin';
-$id_user_login = (int) $_SESSION['id_user'];
+$is_admin = ($_SESSION['role'] ?? '') === 'admin';
+$id_user_login = (int) ($_SESSION['id_user'] ?? 0);
 
-// Aturan eskalasi komplain kebun (bisa disesuaikan angkanya)
+function hydrolog_has_column(mysqli $conn, string $table, string $column): bool
+{
+    $table_safe = preg_replace('/[^a-zA-Z0-9_]/', '', $table);
+    if ($table_safe === '') {
+        return false;
+    }
+    $column_safe = mysqli_real_escape_string($conn, $column);
+    $res = mysqli_query($conn, "SHOW COLUMNS FROM `{$table_safe}` LIKE '{$column_safe}'");
+    return ($res && mysqli_num_rows($res) > 0);
+}
+
+function hydrolog_has_table(mysqli $conn, string $table): bool
+{
+    $table_safe = mysqli_real_escape_string($conn, preg_replace('/[^a-zA-Z0-9_]/', '', $table));
+    if ($table_safe === '') {
+        return false;
+    }
+    $res = mysqli_query($conn, "SHOW TABLES LIKE '{$table_safe}'");
+    return ($res && mysqli_num_rows($res) > 0);
+}
+
+$has_biaya_layanan = hydrolog_has_column($conn, 'penjualan', 'biaya_layanan');
+$has_komisi_platform = hydrolog_has_column($conn, 'penjualan', 'komisi_platform');
+$has_diperbarui_pj = hydrolog_has_column($conn, 'penjualan', 'diperbarui_pada');
+$has_nama_kebun = hydrolog_has_column($conn, 'users', 'nama_kebun');
+$has_tanggapan_kp = hydrolog_has_table($conn, 'komplain_pesanan') && hydrolog_has_column($conn, 'komplain_pesanan', 'tanggapan_penjual');
+$has_dibuat_kp = hydrolog_has_table($conn, 'komplain_pesanan') && hydrolog_has_column($conn, 'komplain_pesanan', 'dibuat_pada');
+
 $batas_peringatan_jumlah = 2;
 $batas_peringatan_hari   = 2;
 $batas_beku_jumlah       = 3;
 $batas_beku_hari         = 3;
 
 $status_petani = 'mitra_aktif';
-if (!$is_admin) {
+if (!$is_admin && $id_user_login > 0) {
     $stmt_st = mysqli_prepare($conn, 'SELECT status_akun FROM users WHERE id_user = ?');
-    mysqli_stmt_bind_param($stmt_st, 'i', $id_user_login);
-    mysqli_stmt_execute($stmt_st);
-    $res_st = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_st));
-    $status_petani = $res_st['status_akun'] ?? 'pending_mitra';
-    mysqli_stmt_close($stmt_st);
+    if ($stmt_st) {
+        mysqli_stmt_bind_param($stmt_st, 'i', $id_user_login);
+        mysqli_stmt_execute($stmt_st);
+        $res_st = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_st));
+        $status_petani = $res_st['status_akun'] ?? 'mitra_aktif';
+        mysqli_stmt_close($stmt_st);
+    }
 }
 
 $status_options = ['Diproses', 'Dikemas', 'Dikirim', 'Diterima', 'Selesai', 'Dibatalkan'];
 $komplain_status_options = ['Menunggu Tanggapan', 'Diproses', 'Selesai'];
+$filter_status = isset($_GET['status']) ? trim((string) $_GET['status']) : '';
+if ($filter_status !== '' && !in_array($filter_status, $status_options, true)) {
+    $filter_status = '';
+}
+
 $error = '';
 $notice = '';
 if (isset($_GET['pesan']) && $_GET['pesan'] === 'berhasil_update') {
@@ -61,23 +95,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tanggapi_komplain']))
              WHERE kp.id_komplain = ? AND i.id_user = ?
              LIMIT 1'
         );
-        mysqli_stmt_bind_param($cek_kp, 'ii', $id_komplain, $id_user_login);
-        mysqli_stmt_execute($cek_kp);
-        mysqli_stmt_store_result($cek_kp);
-        $boleh_balas_komplain = mysqli_stmt_num_rows($cek_kp) > 0;
-        mysqli_stmt_close($cek_kp);
+        if ($cek_kp) {
+            mysqli_stmt_bind_param($cek_kp, 'ii', $id_komplain, $id_user_login);
+            mysqli_stmt_execute($cek_kp);
+            mysqli_stmt_store_result($cek_kp);
+            $boleh_balas_komplain = mysqli_stmt_num_rows($cek_kp) > 0;
+            mysqli_stmt_close($cek_kp);
+        } else {
+            $boleh_balas_komplain = false;
+        }
 
         if (!$boleh_balas_komplain) {
             $error = 'Anda tidak memiliki akses untuk menanggapi komplain ini.';
         } else {
-            $stmt_kp = mysqli_prepare($conn, 'UPDATE komplain_pesanan SET status_komplain = ?, tanggapan_penjual = ? WHERE id_komplain = ?');
-            mysqli_stmt_bind_param($stmt_kp, 'ssi', $status_komplain, $tanggapan, $id_komplain);
-            if (mysqli_stmt_execute($stmt_kp)) {
+            if ($has_tanggapan_kp) {
+                $stmt_kp = mysqli_prepare($conn, 'UPDATE komplain_pesanan SET status_komplain = ?, tanggapan_penjual = ? WHERE id_komplain = ?');
+                if ($stmt_kp) {
+                    mysqli_stmt_bind_param($stmt_kp, 'ssi', $status_komplain, $tanggapan, $id_komplain);
+                }
+            } else {
+                $stmt_kp = mysqli_prepare($conn, 'UPDATE komplain_pesanan SET status_komplain = ? WHERE id_komplain = ?');
+                if ($stmt_kp) {
+                    mysqli_stmt_bind_param($stmt_kp, 'si', $status_komplain, $id_komplain);
+                }
+            }
+            if (!empty($stmt_kp) && mysqli_stmt_execute($stmt_kp)) {
                 mysqli_stmt_close($stmt_kp);
                 header('Location: pesanan.php?pesan=berhasil_komplain');
                 exit;
             }
-            mysqli_stmt_close($stmt_kp);
+            if (!empty($stmt_kp)) {
+                mysqli_stmt_close($stmt_kp);
+            }
             $error = 'Gagal menyimpan tanggapan komplain.';
         }
     }
@@ -107,66 +156,102 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_pesanan'])) {
                  JOIN instalasi i ON i.id_instalasi = bt.id_instalasi
                  WHERE dp.id_penjualan = ? AND i.id_user = ? LIMIT 1'
             );
-            mysqli_stmt_bind_param($cek_milik, 'ii', $id_penjualan, $id_user_login);
-            mysqli_stmt_execute($cek_milik);
-            mysqli_stmt_store_result($cek_milik);
-            $boleh_update = mysqli_stmt_num_rows($cek_milik) > 0;
-            mysqli_stmt_close($cek_milik);
+            if ($cek_milik) {
+                mysqli_stmt_bind_param($cek_milik, 'ii', $id_penjualan, $id_user_login);
+                mysqli_stmt_execute($cek_milik);
+                mysqli_stmt_store_result($cek_milik);
+                $boleh_update = mysqli_stmt_num_rows($cek_milik) > 0;
+                mysqli_stmt_close($cek_milik);
+            }
         }
 
         if (!$boleh_update) {
             $error = 'Anda tidak memiliki akses untuk mengubah pesanan ini.';
         } else {
             $query_update = 'UPDATE penjualan
-                             SET status_pesanan = ?, kurir_pengiriman = ?, nomor_resi = ?, catatan_pengiriman = ?,
-                                 id_user = COALESCE(id_user, ?)
+                             SET status_pesanan = ?, kurir_pengiriman = ?, nomor_resi = ?, catatan_pengiriman = ?
                              WHERE id_penjualan = ?';
             $statement = mysqli_prepare($conn, $query_update);
-            $kurir = $kurir === '' ? null : $kurir;
-            $resi = $resi === '' ? null : $resi;
-            $catatan = $catatan === '' ? null : $catatan;
-            mysqli_stmt_bind_param($statement, 'ssssii', $status, $kurir, $resi, $catatan, $id_user_login, $id_penjualan);
-
-            if (mysqli_stmt_execute($statement)) {
+            $kurir_val = $kurir === '' ? null : $kurir;
+            $resi_val = $resi === '' ? null : $resi;
+            $catatan_val = $catatan === '' ? null : $catatan;
+            if ($statement) {
+                mysqli_stmt_bind_param($statement, 'ssssi', $status, $kurir_val, $resi_val, $catatan_val, $id_penjualan);
+                if (mysqli_stmt_execute($statement)) {
+                    mysqli_stmt_close($statement);
+                    header('Location: pesanan.php?pesan=berhasil_update');
+                    exit;
+                }
                 mysqli_stmt_close($statement);
-                header('Location: pesanan.php?pesan=berhasil_update');
-                exit;
             }
             $error = 'Gagal memperbarui pesanan.';
-            mysqli_stmt_close($statement);
         }
     }
 }
 
-$filter_owner_join = $is_admin ? '' : "WHERE instalasi.id_user = $id_user_login";
-$query_orders = "SELECT penjualan.id_penjualan, penjualan.tanggal, penjualan.status_pesanan,
-                        penjualan.kurir_pengiriman, penjualan.nomor_resi, penjualan.catatan_pengiriman,
-                        penjualan.biaya_layanan, penjualan.komisi_platform,
-                        penjualan.diperbarui_pada, pelanggan.nama_pelanggan, pelanggan.kontak, pelanggan.alamat,
-                        order_summary.total_berat,
-                        order_summary.total_harga,
-                        order_summary.produk,
-                        order_summary.kebun_asal
-                 FROM penjualan
-                 JOIN pelanggan ON pelanggan.id_pelanggan = penjualan.id_pelanggan
-                 JOIN (
-                     SELECT detail_penjualan.id_penjualan,
-                            SUM(detail_penjualan.berat_kg) AS total_berat,
-                            SUM(detail_penjualan.berat_kg * detail_penjualan.harga_per_kg) AS total_harga,
-                            GROUP_CONCAT(DISTINCT tanaman.nama_tanaman ORDER BY tanaman.nama_tanaman SEPARATOR ', ') AS produk,
-                            GROUP_CONCAT(DISTINCT COALESCE(users.nama_kebun, users.nama, 'Kebun Utama') SEPARATOR ', ') AS kebun_asal
-                     FROM detail_penjualan
+$select_layanan = $has_biaya_layanan ? 'COALESCE(penjualan.biaya_layanan, 0)' : '0';
+$select_komisi = $has_komisi_platform ? 'COALESCE(penjualan.komisi_platform, 0)' : '0';
+$select_diperbarui = $has_diperbarui_pj ? 'COALESCE(penjualan.diperbarui_pada, penjualan.tanggal)' : 'penjualan.tanggal';
+$kebun_expr = $has_nama_kebun ? "COALESCE(NULLIF(users.nama_kebun, ''), users.nama, 'Kebun Utama')" : "COALESCE(users.nama, 'Kebun Utama')";
+
+if ($is_admin) {
+    $query_orders = "SELECT penjualan.id_penjualan,
+                            penjualan.tanggal,
+                            penjualan.status_pesanan,
+                            penjualan.kurir_pengiriman,
+                            penjualan.nomor_resi,
+                            penjualan.catatan_pengiriman,
+                            {$select_layanan} AS biaya_layanan,
+                            {$select_komisi} AS komisi_platform,
+                            {$select_diperbarui} AS diperbarui_pada,
+                            COALESCE(pelanggan.nama_pelanggan, 'Pelanggan') AS nama_pelanggan,
+                            COALESCE(pelanggan.kontak, '-') AS kontak,
+                            COALESCE(pelanggan.alamat, 'Alamat belum diisi') AS alamat,
+                            COALESCE(SUM(detail_penjualan.berat_kg), 0) AS total_berat,
+                            COALESCE(SUM(detail_penjualan.berat_kg * detail_penjualan.harga_per_kg), 0) AS total_harga,
+                            COALESCE(GROUP_CONCAT(DISTINCT tanaman.nama_tanaman ORDER BY tanaman.nama_tanaman SEPARATOR ', '), '-') AS produk,
+                            COALESCE(GROUP_CONCAT(DISTINCT {$kebun_expr} ORDER BY {$kebun_expr} SEPARATOR ', '), 'Kebun Utama') AS kebun_asal
+                     FROM penjualan
+                     LEFT JOIN pelanggan ON pelanggan.id_pelanggan = penjualan.id_pelanggan
+                     LEFT JOIN detail_penjualan ON detail_penjualan.id_penjualan = penjualan.id_penjualan
+                     LEFT JOIN panen ON panen.id_panen = detail_penjualan.id_panen
+                     LEFT JOIN batch_tanam ON batch_tanam.id_batch = panen.id_batch
+                     LEFT JOIN tanaman ON tanaman.id_tanaman = batch_tanam.id_tanaman
+                     LEFT JOIN instalasi ON instalasi.id_instalasi = batch_tanam.id_instalasi
+                     LEFT JOIN users ON users.id_user = instalasi.id_user
+                     GROUP BY penjualan.id_penjualan
+                     ORDER BY penjualan.tanggal DESC, penjualan.id_penjualan DESC";
+} else {
+    $query_orders = "SELECT penjualan.id_penjualan,
+                            penjualan.tanggal,
+                            penjualan.status_pesanan,
+                            penjualan.kurir_pengiriman,
+                            penjualan.nomor_resi,
+                            penjualan.catatan_pengiriman,
+                            {$select_layanan} AS biaya_layanan,
+                            {$select_komisi} AS komisi_platform,
+                            {$select_diperbarui} AS diperbarui_pada,
+                            COALESCE(pelanggan.nama_pelanggan, 'Pelanggan') AS nama_pelanggan,
+                            COALESCE(pelanggan.kontak, '-') AS kontak,
+                            COALESCE(pelanggan.alamat, 'Alamat belum diisi') AS alamat,
+                            COALESCE(SUM(detail_penjualan.berat_kg), 0) AS total_berat,
+                            COALESCE(SUM(detail_penjualan.berat_kg * detail_penjualan.harga_per_kg), 0) AS total_harga,
+                            COALESCE(GROUP_CONCAT(DISTINCT tanaman.nama_tanaman ORDER BY tanaman.nama_tanaman SEPARATOR ', '), '-') AS produk,
+                            COALESCE(GROUP_CONCAT(DISTINCT {$kebun_expr} ORDER BY {$kebun_expr} SEPARATOR ', '), 'Kebun Utama') AS kebun_asal
+                     FROM penjualan
+                     JOIN detail_penjualan ON detail_penjualan.id_penjualan = penjualan.id_penjualan
                      JOIN panen ON panen.id_panen = detail_penjualan.id_panen
                      JOIN batch_tanam ON batch_tanam.id_batch = panen.id_batch
-                     JOIN tanaman ON tanaman.id_tanaman = batch_tanam.id_tanaman
-                     JOIN instalasi ON instalasi.id_instalasi = batch_tanam.id_instalasi
+                     JOIN instalasi ON instalasi.id_instalasi = batch_tanam.id_instalasi AND instalasi.id_user = {$id_user_login}
+                     LEFT JOIN tanaman ON tanaman.id_tanaman = batch_tanam.id_tanaman
                      LEFT JOIN users ON users.id_user = instalasi.id_user
-                     $filter_owner_join
-                     GROUP BY detail_penjualan.id_penjualan
-                 ) AS order_summary ON order_summary.id_penjualan = penjualan.id_penjualan
-                 ORDER BY penjualan.tanggal DESC, penjualan.id_penjualan DESC";
-$orders_result = mysqli_query($conn, $query_orders);
+                     LEFT JOIN pelanggan ON pelanggan.id_pelanggan = penjualan.id_pelanggan
+                     GROUP BY penjualan.id_penjualan
+                     ORDER BY penjualan.tanggal DESC, penjualan.id_penjualan DESC";
+}
+
 $orders_list = [];
+$filtered_orders_list = [];
 $rekap = [
     'jumlah_transaksi' => 0,
     'omzet_produk' => 0.0,
@@ -175,13 +260,20 @@ $rekap = [
     'bersih_kebun' => 0.0,
 ];
 
+$orders_result = mysqli_query($conn, $query_orders);
 if ($orders_result) {
     while ($row_order = mysqli_fetch_assoc($orders_result)) {
         $orders_list[] = $row_order;
-        if ($row_order['status_pesanan'] !== 'Dibatalkan') {
-            $sub = (float) $row_order['total_harga'];
-            $lay = (float) $row_order['biaya_layanan'];
-            $kom = (float) $row_order['komisi_platform'];
+        if ($filter_status === '' || ($row_order['status_pesanan'] ?? '') === $filter_status) {
+            $filtered_orders_list[] = $row_order;
+        }
+        if (($row_order['status_pesanan'] ?? '') !== 'Dibatalkan') {
+            $sub = (float) ($row_order['total_harga'] ?? 0);
+            $lay = (float) ($row_order['biaya_layanan'] ?? 0);
+            $kom = (float) ($row_order['komisi_platform'] ?? 0);
+            if ($kom <= 0 && (defined('PERSEN_KOMISI_PLATFORM') ? PERSEN_KOMISI_PLATFORM : 0.05) > 0) {
+                $kom = round($sub * (defined('PERSEN_KOMISI_PLATFORM') ? PERSEN_KOMISI_PLATFORM : 0.05), 2);
+            }
             $bersih = max($sub - $kom, 0.0);
 
             $rekap['jumlah_transaksi']++;
@@ -193,33 +285,65 @@ if ($orders_result) {
     }
 }
 
-// Ambil daftar komplain sesuai role + info kebun & umur komplain
-$komplain_filter = $is_admin ? '' : "WHERE instalasi.id_user = $id_user_login";
-$query_komplain = "SELECT DISTINCT kp.*, pel.nama_pelanggan, pel.kontak, pel.alamat,
-                          COALESCE(u.nama_kebun, u.nama, 'Kebun') AS nama_kebun,
-                          TIMESTAMPDIFF(DAY, kp.dibuat_pada, NOW()) AS hari_terlewat
-                   FROM komplain_pesanan kp
-                   JOIN pelanggan pel ON pel.id_pelanggan = kp.id_pelanggan
-                   JOIN detail_penjualan dp ON dp.id_penjualan = kp.id_penjualan
-                   JOIN panen p ON p.id_panen = dp.id_panen
-                   JOIN batch_tanam bt ON bt.id_batch = p.id_batch
-                   JOIN instalasi ON instalasi.id_instalasi = bt.id_instalasi
-                   LEFT JOIN users u ON u.id_user = instalasi.id_user
-                   $komplain_filter
-                   ORDER BY FIELD(kp.status_komplain, 'Menunggu Tanggapan', 'Diproses', 'Selesai'), kp.dibuat_pada DESC";
-$komplain_result = mysqli_query($conn, $query_komplain);
 $komplain_rows = [];
 $unanswered_count = 0;
 $max_overdue_days = 0;
 
-if ($komplain_result) {
-    while ($kp_row = mysqli_fetch_assoc($komplain_result)) {
-        $komplain_rows[] = $kp_row;
-        if ($kp_row['status_komplain'] === 'Menunggu Tanggapan') {
-            $unanswered_count++;
-            $days = max(0, (int) ($kp_row['hari_terlewat'] ?? 0));
-            if ($days > $max_overdue_days) {
-                $max_overdue_days = $days;
+if (hydrolog_has_table($conn, 'komplain_pesanan')) {
+    $select_dibuat_kp = $has_dibuat_kp ? 'kp.dibuat_pada' : 'NOW()';
+    $select_hari_kp = $has_dibuat_kp ? 'TIMESTAMPDIFF(DAY, kp.dibuat_pada, NOW())' : '0';
+    $order_by_kp = $has_dibuat_kp
+        ? "ORDER BY FIELD(kp.status_komplain, 'Menunggu Tanggapan', 'Diproses', 'Selesai'), kp.dibuat_pada DESC"
+        : "ORDER BY FIELD(kp.status_komplain, 'Menunggu Tanggapan', 'Diproses', 'Selesai'), kp.id_komplain DESC";
+
+    if ($is_admin) {
+        $query_komplain = "SELECT kp.id_komplain, kp.id_penjualan, kp.id_pelanggan, kp.kategori, kp.deskripsi, kp.status_komplain,
+                                  " . ($has_tanggapan_kp ? 'kp.tanggapan_penjual' : "'' AS tanggapan_penjual") . ",
+                                  {$select_dibuat_kp} AS dibuat_pada,
+                                  {$select_hari_kp} AS hari_terlewat,
+                                  COALESCE(pel.nama_pelanggan, 'Pelanggan') AS nama_pelanggan,
+                                  COALESCE(pel.kontak, '-') AS kontak,
+                                  COALESCE(pel.alamat, 'Alamat belum diisi') AS alamat,
+                                  COALESCE(GROUP_CONCAT(DISTINCT {$kebun_expr} ORDER BY {$kebun_expr} SEPARATOR ', '), 'Kebun') AS nama_kebun
+                           FROM komplain_pesanan kp
+                           LEFT JOIN pelanggan pel ON pel.id_pelanggan = kp.id_pelanggan
+                           LEFT JOIN detail_penjualan dp ON dp.id_penjualan = kp.id_penjualan
+                           LEFT JOIN panen p ON p.id_panen = dp.id_panen
+                           LEFT JOIN batch_tanam bt ON bt.id_batch = p.id_batch
+                           LEFT JOIN instalasi ON instalasi.id_instalasi = bt.id_instalasi
+                           LEFT JOIN users ON users.id_user = instalasi.id_user
+                           GROUP BY kp.id_komplain
+                           {$order_by_kp}";
+    } else {
+        $query_komplain = "SELECT kp.id_komplain, kp.id_penjualan, kp.id_pelanggan, kp.kategori, kp.deskripsi, kp.status_komplain,
+                                  " . ($has_tanggapan_kp ? 'kp.tanggapan_penjual' : "'' AS tanggapan_penjual") . ",
+                                  {$select_dibuat_kp} AS dibuat_pada,
+                                  {$select_hari_kp} AS hari_terlewat,
+                                  COALESCE(pel.nama_pelanggan, 'Pelanggan') AS nama_pelanggan,
+                                  COALESCE(pel.kontak, '-') AS kontak,
+                                  COALESCE(pel.alamat, 'Alamat belum diisi') AS alamat,
+                                  COALESCE(GROUP_CONCAT(DISTINCT {$kebun_expr} ORDER BY {$kebun_expr} SEPARATOR ', '), 'Kebun') AS nama_kebun
+                           FROM komplain_pesanan kp
+                           JOIN detail_penjualan dp ON dp.id_penjualan = kp.id_penjualan
+                           JOIN panen p ON p.id_panen = dp.id_panen
+                           JOIN batch_tanam bt ON bt.id_batch = p.id_batch
+                           JOIN instalasi ON instalasi.id_instalasi = bt.id_instalasi AND instalasi.id_user = {$id_user_login}
+                           LEFT JOIN users ON users.id_user = instalasi.id_user
+                           LEFT JOIN pelanggan pel ON pel.id_pelanggan = kp.id_pelanggan
+                           GROUP BY kp.id_komplain
+                           {$order_by_kp}";
+    }
+
+    $komplain_result = mysqli_query($conn, $query_komplain);
+    if ($komplain_result) {
+        while ($kp_row = mysqli_fetch_assoc($komplain_result)) {
+            $komplain_rows[] = $kp_row;
+            if (($kp_row['status_komplain'] ?? '') === 'Menunggu Tanggapan') {
+                $unanswered_count++;
+                $days = max(0, (int) ($kp_row['hari_terlewat'] ?? 0));
+                if ($days > $max_overdue_days) {
+                    $max_overdue_days = $days;
+                }
             }
         }
     }
@@ -237,22 +361,22 @@ if ($unanswered_count >= $batas_beku_jumlah || $max_overdue_days >= $batas_beku_
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pesanan, Laporan Monetisasi &amp; Komplain - Hydrolog</title>
+    <title>Pesanan, Laporan &amp; Komplain - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
-    <header class="app-header">
+    <header class="app-header" data-role="<?= htmlspecialchars((string) ($_SESSION['role'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
         <div class="header-inner">
             <a class="brand" href="dashboard.php">
-                <span class="brand-mark" aria-hidden="true">♧</span>
-                <span class="brand-name">Hydro<span>log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span>
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+                <span class="brand-name">Hydro<span>Log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span>
             </a>
             <div class="header-actions">
-                <span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8'); ?></span>
+                <span class="user-chip"><?= htmlspecialchars((string) ($_SESSION['nama'] ?? ''), ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars(ucfirst((string) ($_SESSION['role'] ?? '')), ENT_QUOTES, 'UTF-8'); ?></span>
                 <a class="logout-link" href="../auth/logout.php">Keluar</a>
             </div>
         </div>
-        <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
+        <?php if (function_exists('render_app_navigation')) { render_app_navigation(basename($_SERVER['PHP_SELF'])); } ?>
     </header>
 
     <main class="page-content">
@@ -264,11 +388,14 @@ if ($unanswered_count >= $batas_beku_jumlah || $max_overdue_days >= $batas_beku_
                     ? 'Rekap pendapatan biaya layanan (Rp 2.000), komisi platform (5%), status transaksi, serta pengawasan SLA komplain kebun.'
                     : 'Rekap pendapatan kotor vs bersih kebun setelah komisi platform (5%), kelola pengiriman, dan tanggapi komplain pelanggan kebun Anda.'; ?></p>
             </div>
+            <div class="dashboard-intro-actions">
+                <button type="button" class="dashboard-primary-action" style="border:0; cursor:pointer;" onclick="window.print();">Cetak Laporan</button>
+            </div>
         </section>
 
         <?php if (!$is_admin && $status_petani !== 'mitra_aktif'): ?>
             <article class="dashboard-panel customer-empty">
-                <h2>Akun belum berstatus Mitra Penjual</h2>
+                <h2>Akun Belum Berstatus Mitra Penjual</h2>
                 <p>Saat ini akun Anda berstatus <strong>Menunggu Verifikasi Admin</strong>. Produk dan pesanan masuk akan aktif setelah Admin menyetujui profil kebun Anda.</p>
             </article>
         <?php else: ?>
@@ -290,8 +417,13 @@ if ($unanswered_count >= $batas_beku_jumlah || $max_overdue_days >= $batas_beku_
             <?php endif; ?>
 
             <section style="margin-bottom:28px;" aria-label="Laporan monetisasi">
-                <h2>Laporan Monetisasi (Transaksi Aktif / Tidak Dibatalkan)</h2>
-                <section class="dashboard-stats" style="margin-top:12px;">
+                <div class="dashboard-section-heading" style="margin-bottom:14px;">
+                    <div>
+                        <h2>Laporan Monetisasi</h2>
+                        <p>Rekap transaksi aktif di luar status Dibatalkan.</p>
+                    </div>
+                </div>
+                <section class="dashboard-stats">
                     <article class="dashboard-stat">
                         <span class="dashboard-stat-label">Transaksi Terhitung</span>
                         <strong><?= number_format($rekap['jumlah_transaksi']); ?></strong>
@@ -335,7 +467,7 @@ if ($unanswered_count >= $batas_beku_jumlah || $max_overdue_days >= $batas_beku_
                                 <p>Ringkasan nilai produk, biaya layanan, komisi platform, dan hasil bersih per pesanan.</p>
                             </div>
                         </div>
-                        <div class="data-table-wrap">
+                        <div class="data-table-wrap" style="margin-bottom:0; border:0; box-shadow:none;">
                             <table class="data-table">
                                 <thead>
                                     <tr>
@@ -351,16 +483,21 @@ if ($unanswered_count >= $batas_beku_jumlah || $max_overdue_days >= $batas_beku_
                                 <tbody>
                                     <?php foreach ($orders_list as $row_rekap): ?>
                                         <?php
-                                        $is_batal = $row_rekap['status_pesanan'] === 'Dibatalkan';
-                                        $sub_r = $is_batal ? 0.0 : (float) $row_rekap['total_harga'];
-                                        $lay_r = $is_batal ? 0.0 : (float) $row_rekap['biaya_layanan'];
-                                        $kom_r = $is_batal ? 0.0 : (float) $row_rekap['komisi_platform'];
+                                        $is_batal = ($row_rekap['status_pesanan'] ?? '') === 'Dibatalkan';
+                                        $sub_r = $is_batal ? 0.0 : (float) ($row_rekap['total_harga'] ?? 0);
+                                        $lay_r = $is_batal ? 0.0 : (float) ($row_rekap['biaya_layanan'] ?? 0);
+                                        $kom_r = $is_batal ? 0.0 : (float) ($row_rekap['komisi_platform'] ?? 0);
+                                        if (!$is_batal && $kom_r <= 0 && (defined('PERSEN_KOMISI_PLATFORM') ? PERSEN_KOMISI_PLATFORM : 0.05) > 0) {
+                                            $kom_r = round($sub_r * (defined('PERSEN_KOMISI_PLATFORM') ? PERSEN_KOMISI_PLATFORM : 0.05), 2);
+                                        }
                                         $kolom_akhir = $is_admin ? ($lay_r + $kom_r) : max($sub_r - $kom_r, 0.0);
+                                        $tgl_raw = (string) ($row_rekap['tanggal'] ?? '');
+                                        $tgl_fmt = $tgl_raw !== '' && strtotime($tgl_raw) !== false ? date('d/m/Y', strtotime($tgl_raw)) : '-';
                                         ?>
                                         <tr>
-                                            <td><strong>#<?= (int) $row_rekap['id_penjualan']; ?></strong> · <?= htmlspecialchars($row_rekap['nama_pelanggan'], ENT_QUOTES, 'UTF-8'); ?></td>
-                                            <td><?= date('d/m/Y', strtotime($row_rekap['tanggal'])); ?></td>
-                                            <td><?= htmlspecialchars($row_rekap['status_pesanan'], ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td><strong>#<?= (int) ($row_rekap['id_penjualan'] ?? 0); ?></strong> · <?= htmlspecialchars((string) ($row_rekap['nama_pelanggan'] ?? 'Pelanggan'), ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td><?= htmlspecialchars($tgl_fmt, ENT_QUOTES, 'UTF-8'); ?></td>
+                                            <td><span class="table-status <?= ($row_rekap['status_pesanan'] ?? '') === 'Selesai' ? 'is-complete' : ($is_batal ? 'is-warning' : ''); ?>"><?= htmlspecialchars((string) ($row_rekap['status_pesanan'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></span></td>
                                             <td>Rp <?= number_format($sub_r, 0, ',', '.'); ?></td>
                                             <td>Rp <?= number_format($lay_r, 0, ',', '.'); ?></td>
                                             <td>Rp <?= number_format($kom_r, 0, ',', '.'); ?></td>
@@ -374,73 +511,112 @@ if ($unanswered_count >= $batas_beku_jumlah || $max_overdue_days >= $batas_beku_
                 <?php endif; ?>
             </section>
 
-            <?php if (!empty($komplain_rows)): ?>
-                <section style="margin-bottom:28px;">
-                    <h2>Pusat Komplain Pelanggan (<?= count($komplain_rows); ?>)</h2>
+            <section style="margin-bottom:28px;">
+                <div class="dashboard-section-heading" style="margin-bottom:14px;">
+                    <div>
+                        <h2>Pusat Komplain Pelanggan (<?= count($komplain_rows); ?>)</h2>
+                        <p>Pantau dan tanggapi keluhan pelanggan terkait kesegaran atau pengiriman pesanan.</p>
+                    </div>
+                </div>
+                <?php if (empty($komplain_rows)): ?>
+                    <article class="dashboard-panel customer-empty">
+                        <h3>Tidak Ada Komplain Aktif</h3>
+                        <p>Belum ada keluhan yang dikirimkan pelanggan untuk pesanan kebun Anda.</p>
+                    </article>
+                <?php else: ?>
                     <div class="admin-order-list">
                         <?php foreach ($komplain_rows as $kp): ?>
-                            <?php $days_kp = max(0, (int) ($kp['hari_terlewat'] ?? 0)); ?>
-                            <article class="dashboard-panel" style="border-left: 5px solid <?= $kp['status_komplain'] === 'Selesai' ? '#10b981' : '#ef4444'; ?>;">
+                            <?php
+                            $days_kp = max(0, (int) ($kp['hari_terlewat'] ?? 0));
+                            $kp_tgl_raw = (string) ($kp['dibuat_pada'] ?? '');
+                            $kp_tgl_fmt = $kp_tgl_raw !== '' && strtotime($kp_tgl_raw) !== false ? date('d/m/Y H:i', strtotime($kp_tgl_raw)) : '-';
+                            ?>
+                            <article class="dashboard-panel" style="border-left: 5px solid <?= ($kp['status_komplain'] ?? '') === 'Selesai' ? '#10b981' : '#ef4444'; ?>;">
                                 <div class="dashboard-panel-heading">
                                     <div>
-                                        <h3>Komplain #<?= (int) $kp['id_komplain']; ?> · Pesanan #<?= (int) $kp['id_penjualan']; ?> · <?= htmlspecialchars($kp['nama_pelanggan'], ENT_QUOTES, 'UTF-8'); ?></h3>
-                                        <p><strong>Kebun:</strong> <?= htmlspecialchars($kp['nama_kebun'], ENT_QUOTES, 'UTF-8'); ?> · <strong>Kontak &amp; Alamat:</strong> <?= htmlspecialchars($kp['kontak'] ?: '-', ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($kp['alamat'] ?: 'Alamat belum diisi', ENT_QUOTES, 'UTF-8'); ?></p>
-                                        <p><strong>Kategori:</strong> <?= htmlspecialchars($kp['kategori'], ENT_QUOTES, 'UTF-8'); ?> · <?= date('d/m/Y H:i', strtotime($kp['dibuat_pada'])); ?> (<?= $days_kp; ?> hari lalu)</p>
+                                        <h3>Komplain #<?= (int) ($kp['id_komplain'] ?? 0); ?> · Pesanan #<?= (int) ($kp['id_penjualan'] ?? 0); ?> · <?= htmlspecialchars((string) ($kp['nama_pelanggan'] ?? 'Pelanggan'), ENT_QUOTES, 'UTF-8'); ?></h3>
+                                        <p><strong>Kebun:</strong> <?= htmlspecialchars((string) ($kp['nama_kebun'] ?? 'Kebun'), ENT_QUOTES, 'UTF-8'); ?> · <strong>Kontak &amp; Alamat:</strong> <?= htmlspecialchars((string) (($kp['kontak'] ?? '') ?: '-'), ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars((string) (($kp['alamat'] ?? '') ?: 'Alamat belum diisi'), ENT_QUOTES, 'UTF-8'); ?></p>
+                                        <p><strong>Kategori:</strong> <?= htmlspecialchars((string) ($kp['kategori'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($kp_tgl_fmt, ENT_QUOTES, 'UTF-8'); ?> (<?= $days_kp; ?> hari lalu)</p>
                                     </div>
-                                    <span class="status-badge"><?= htmlspecialchars($kp['status_komplain'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                    <span class="status-badge"><?= htmlspecialchars((string) ($kp['status_komplain'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></span>
                                 </div>
-                                <p style="margin:8px 0 12px 0;"><strong>Keluhan:</strong> <?= htmlspecialchars($kp['deskripsi'], ENT_QUOTES, 'UTF-8'); ?></p>
+                                <div class="admin-order-body">
+                                    <p style="margin:0 0 12px 0;"><strong>Keluhan:</strong> <?= htmlspecialchars((string) ($kp['deskripsi'] ?? '-'), ENT_QUOTES, 'UTF-8'); ?></p>
 
-                                <?php if (!$is_admin): ?>
-                                    <form method="post" class="order-update-form">
-                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-                                        <input type="hidden" name="id_komplain" value="<?= (int) $kp['id_komplain']; ?>">
-                                        <div class="order-form-grid">
-                                            <label>Status Penanganan
-                                                <select name="status_komplain">
-                                                    <?php foreach ($komplain_status_options as $opt): ?>
-                                                        <option value="<?= $opt; ?>" <?= $kp['status_komplain'] === $opt ? 'selected' : ''; ?>><?= $opt; ?></option>
-                                                    <?php endforeach; ?>
-                                                </select>
-                                            </label>
-                                            <label style="grid-column: span 3;">Tanggapan / Solusi Kebun
-                                                <input type="text" name="tanggapan_penjual" value="<?= htmlspecialchars($kp['tanggapan_penjual'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="Tulis tanggapan atau solusi dari pihak kebun...">
-                                            </label>
-                                        </div>
-                                        <button class="form-submit" type="submit" name="tanggapi_komplain" value="1">Kirim Tanggapan</button>
-                                    </form>
-                                <?php else: ?>
-                                    <p style="margin:0; font-size:13px; color:#5a6b61;">
-                                        <strong>Tanggapan Kebun saat ini:</strong> <?= htmlspecialchars($kp['tanggapan_penjual'] ?: 'Belum ada tanggapan dari kebun', ENT_QUOTES, 'UTF-8'); ?>
-                                    </p>
-                                <?php endif; ?>
+                                    <?php if (!$is_admin): ?>
+                                        <form method="post" class="order-update-form">
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                                            <input type="hidden" name="id_komplain" value="<?= (int) ($kp['id_komplain'] ?? 0); ?>">
+                                            <div class="order-form-grid">
+                                                <label>Status Penanganan
+                                                    <select name="status_komplain">
+                                                        <?php foreach ($komplain_status_options as $opt): ?>
+                                                            <option value="<?= $opt; ?>" <?= ($kp['status_komplain'] ?? '') === $opt ? 'selected' : ''; ?>><?= $opt; ?></option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                </label>
+                                                <label style="grid-column: span 3;">Tanggapan / Solusi Kebun
+                                                    <input type="text" name="tanggapan_penjual" value="<?= htmlspecialchars((string) ($kp['tanggapan_penjual'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="Tulis tanggapan atau solusi dari pihak kebun...">
+                                                </label>
+                                            </div>
+                                            <button class="form-submit" type="submit" name="tanggapi_komplain" value="1">Kirim Tanggapan</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <p style="margin:0; font-size:13px; color:#5a6b61;">
+                                            <strong>Tanggapan Kebun Saat Ini:</strong> <?= htmlspecialchars((string) ((($kp['tanggapan_penjual'] ?? '') ?: 'Belum ada tanggapan dari kebun')), ENT_QUOTES, 'UTF-8'); ?>
+                                        </p>
+                                    <?php endif; ?>
+                                </div>
                             </article>
                         <?php endforeach; ?>
                     </div>
-                </section>
-            <?php endif; ?>
+                <?php endif; ?>
+            </section>
 
-            <h2>Daftar Pesanan</h2>
-            <?php if (empty($orders_list)): ?>
+            <div class="dashboard-section-heading" style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:16px;">
+                <div>
+                    <h2>Daftar Pesanan Masuk (<?= count($filtered_orders_list); ?>)</h2>
+                    <p>Perbarui status pesanan, kurir pengiriman, dan nomor resi untuk pelanggan.</p>
+                </div>
+                <form method="get" class="catalog-toolbar" style="margin:0;">
+                    <div class="catalog-sort">
+                        <select name="status" aria-label="Filter status pesanan" onchange="this.form.submit()">
+                            <option value="">Semua Status (<?= count($orders_list); ?>)</option>
+                            <?php foreach ($status_options as $opt_st): ?>
+                                <option value="<?= htmlspecialchars($opt_st, ENT_QUOTES, 'UTF-8'); ?>" <?= $filter_status === $opt_st ? 'selected' : ''; ?>><?= htmlspecialchars($opt_st, ENT_QUOTES, 'UTF-8'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </form>
+            </div>
+
+            <?php if (empty($filtered_orders_list)): ?>
                 <article class="dashboard-panel customer-empty">
-                    <h3>Belum ada pesanan</h3>
+                    <h3>Belum Ada Pesanan<?= $filter_status !== '' ? ' dengan Status ' . htmlspecialchars($filter_status, ENT_QUOTES, 'UTF-8') : ''; ?></h3>
                     <p>Transaksi hasil panen akan muncul di halaman ini saat pelanggan melakukan pemesanan.</p>
                 </article>
             <?php else: ?>
                 <section class="admin-order-list" aria-label="Daftar pesanan">
-                    <?php foreach ($orders_list as $order): ?>
+                    <?php foreach ($filtered_orders_list as $order): ?>
                         <?php
-                        $subtotal_produk = (float) $order['total_harga'];
-                        $komisi = (float) $order['komisi_platform'];
-                        $biaya_layanan = (float) $order['biaya_layanan'];
+                        $subtotal_produk = (float) ($order['total_harga'] ?? 0);
+                        $komisi = (float) ($order['komisi_platform'] ?? 0);
+                        if ($komisi <= 0 && (defined('PERSEN_KOMISI_PLATFORM') ? PERSEN_KOMISI_PLATFORM : 0.05) > 0) {
+                            $komisi = round($subtotal_produk * (defined('PERSEN_KOMISI_PLATFORM') ? PERSEN_KOMISI_PLATFORM : 0.05), 2);
+                        }
+                        $biaya_layanan = (float) ($order['biaya_layanan'] ?? 0);
                         $pendapatan_bersih_petani = max($subtotal_produk - $komisi, 0);
+                        $ord_tgl_raw = (string) ($order['tanggal'] ?? '');
+                        $ord_tgl_fmt = $ord_tgl_raw !== '' && strtotime($ord_tgl_raw) !== false ? date('d/m/Y H:i', strtotime($ord_tgl_raw)) : '-';
+                        $upd_tgl_raw = (string) ($order['diperbarui_pada'] ?? '');
+                        $upd_tgl_fmt = $upd_tgl_raw !== '' && strtotime($upd_tgl_raw) !== false ? date('d/m/Y H:i', strtotime($upd_tgl_raw)) : '-';
                         ?>
                         <article class="dashboard-panel admin-order-card">
                             <div class="dashboard-panel-heading customer-order-heading">
                                 <div>
-                                    <h2>Pesanan #<?= (int) $order['id_penjualan']; ?> · <?= htmlspecialchars($order['nama_pelanggan'], ENT_QUOTES, 'UTF-8'); ?></h2>
-                                    <p><?= date('d/m/Y H:i', strtotime($order['tanggal'])); ?> · <?= number_format((float) $order['total_berat'], 2, ',', '.'); ?> kg · Kebun: <strong><?= htmlspecialchars($order['kebun_asal'], ENT_QUOTES, 'UTF-8'); ?></strong></p>
-                                    <p><strong>Kontak &amp; Alamat Pembeli:</strong> <?= htmlspecialchars($order['kontak'] ?: '-', ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($order['alamat'] ?: 'Alamat belum diisi', ENT_QUOTES, 'UTF-8'); ?></p>
+                                    <h2>Pesanan #<?= (int) ($order['id_penjualan'] ?? 0); ?> · <?= htmlspecialchars((string) ($order['nama_pelanggan'] ?? 'Pelanggan'), ENT_QUOTES, 'UTF-8'); ?></h2>
+                                    <p><?= htmlspecialchars($ord_tgl_fmt, ENT_QUOTES, 'UTF-8'); ?> · <?= number_format((float) ($order['total_berat'] ?? 0), 2, ',', '.'); ?> kg · Kebun: <strong><?= htmlspecialchars((string) (($order['kebun_asal'] ?? '') ?: 'Kebun Utama'), ENT_QUOTES, 'UTF-8'); ?></strong></p>
+                                    <p><strong>Kontak &amp; Alamat Pembeli:</strong> <?= htmlspecialchars((string) (($order['kontak'] ?? '') ?: '-'), ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars((string) (($order['alamat'] ?? '') ?: 'Alamat belum diisi'), ENT_QUOTES, 'UTF-8'); ?></p>
                                 </div>
                                 <div class="admin-order-total-wrap">
                                     <strong class="customer-order-total">Rp <?= number_format($subtotal_produk, 0, ',', '.'); ?></strong>
@@ -454,32 +630,32 @@ if ($unanswered_count >= $batas_beku_jumlah || $max_overdue_days >= $batas_beku_
                                 </div>
                             </div>
                             <div class="admin-order-body">
-                                <p><strong>Produk:</strong> <?= htmlspecialchars($order['produk'], ENT_QUOTES, 'UTF-8'); ?></p>
-                                <p class="admin-order-updated">Terakhir diperbarui <?= date('d/m/Y H:i', strtotime($order['diperbarui_pada'])); ?></p>
+                                <p><strong>Produk:</strong> <?= htmlspecialchars((string) (($order['produk'] ?? '') ?: '-'), ENT_QUOTES, 'UTF-8'); ?></p>
+                                <p class="admin-order-updated">Terakhir diperbarui <?= htmlspecialchars($upd_tgl_fmt, ENT_QUOTES, 'UTF-8'); ?></p>
                                 <form method="post" class="order-update-form">
                                     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-                                    <input type="hidden" name="id_penjualan" value="<?= (int) $order['id_penjualan']; ?>">
+                                    <input type="hidden" name="id_penjualan" value="<?= (int) ($order['id_penjualan'] ?? 0); ?>">
                                     <div class="order-form-grid">
-                                        <label>Status pesanan
+                                        <label>Status Pesanan
                                             <select name="status_pesanan" required>
                                                 <?php foreach ($status_options as $status_option): ?>
-                                                    <option value="<?= htmlspecialchars($status_option, ENT_QUOTES, 'UTF-8'); ?>" <?= $order['status_pesanan'] === $status_option ? 'selected' : ''; ?>>
+                                                    <option value="<?= htmlspecialchars($status_option, ENT_QUOTES, 'UTF-8'); ?>" <?= ($order['status_pesanan'] ?? '') === $status_option ? 'selected' : ''; ?>>
                                                         <?= htmlspecialchars($status_option, ENT_QUOTES, 'UTF-8'); ?>
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select>
                                         </label>
-                                        <label>Kurir
-                                            <input type="text" name="kurir_pengiriman" maxlength="100" value="<?= htmlspecialchars($order['kurir_pengiriman'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="Contoh: Kurir kebun / JNE">
+                                        <label>Kurir Pengiriman
+                                            <input type="text" name="kurir_pengiriman" maxlength="100" value="<?= htmlspecialchars((string) ($order['kurir_pengiriman'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="Contoh: Kurir kebun / JNE">
                                         </label>
-                                        <label>Nomor resi
-                                            <input type="text" name="nomor_resi" maxlength="100" value="<?= htmlspecialchars($order['nomor_resi'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="Masukkan nomor resi">
+                                        <label>Nomor Resi
+                                            <input type="text" name="nomor_resi" maxlength="100" value="<?= htmlspecialchars((string) ($order['nomor_resi'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="Masukkan nomor resi">
                                         </label>
-                                        <label>Catatan pengiriman
-                                            <input type="text" name="catatan_pengiriman" maxlength="255" value="<?= htmlspecialchars($order['catatan_pengiriman'] ?? '', ENT_QUOTES, 'UTF-8'); ?>" placeholder="Opsional">
+                                        <label>Catatan Pengiriman
+                                            <input type="text" name="catatan_pengiriman" maxlength="255" value="<?= htmlspecialchars((string) ($order['catatan_pengiriman'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" placeholder="Opsional">
                                         </label>
                                     </div>
-                                    <button class="form-submit" type="submit" name="update_pesanan" value="1">Simpan pembaruan</button>
+                                    <button class="form-submit" type="submit" name="update_pesanan" value="1">Simpan Pembaruan</button>
                                 </form>
                             </div>
                         </article>

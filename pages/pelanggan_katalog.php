@@ -114,7 +114,7 @@ $catalog = mysqli_query($conn, $catalog_query);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Katalog Hasil Panen - Hydrolog</title>
+    <title>Katalog Hasil Panen - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
@@ -127,14 +127,16 @@ $catalog = mysqli_query($conn, $catalog_query);
                 <h1>Katalog Hasil Panen</h1>
                 <p>Pilih produk panen yang tersedia dan masukkan berat (kg) untuk langsung membuat pesanan (harga sudah termasuk biaya layanan platform).</p>
             </div>
-            <a class="dashboard-primary-action" href="pelanggan_pesanan.php">Lihat Pesanan Saya</a>
+            <div class="dashboard-intro-actions">
+                <a class="dashboard-primary-action" href="pelanggan_pesanan.php">Lihat Pesanan Saya</a>
+            </div>
         </section>
 
         <section class="customer-section" aria-labelledby="catalog-title">
             <div class="dashboard-section-heading">
                 <div>
                     <span class="section-kicker">Produk Tersedia</span>
-                    <h2 id="catalog-title">Daftar Lot Panen Mitra</h2>
+                    <h2 id="catalog-title">Daftar Hasil Panen Mitra</h2>
                     <p>Cari tanaman atau urutkan berdasarkan nama maupun harga terendah.</p>
                 </div>
                 <div class="catalog-toolbar" role="search">
@@ -159,7 +161,7 @@ $catalog = mysqli_query($conn, $catalog_query);
 
             <?php if (mysqli_num_rows($catalog) === 0): ?>
                 <article class="dashboard-panel customer-empty">
-                    <h3>Belum ada produk panen</h3>
+                    <h3>Belum Ada Produk Panen</h3>
                     <p>Produk akan muncul di katalog setelah hasil panen dicatat oleh mitra kebun aktif.</p>
                 </article>
             <?php else: ?>
@@ -183,9 +185,9 @@ $catalog = mysqli_query($conn, $catalog_query);
                             </div>
                             <div class="customer-product-topline">
                                 <span class="table-status <?= $available > 0 ? 'is-complete' : 'is-unavailable'; ?>">
-                                    <?= $available > 0 ? 'Tersedia' : 'Stok habis'; ?>
+                                    <?= $available > 0 ? 'Tersedia' : 'Stok Habis'; ?>
                                 </span>
-                                <span class="customer-product-lot">Lot #<?= (int) $product['id_panen']; ?></span>
+                                <span class="customer-product-lot">Panen #<?= (int) $product['id_panen']; ?></span>
                             </div>
                             <h3><?= htmlspecialchars($product['nama_tanaman'], ENT_QUOTES, 'UTF-8'); ?></h3>
                             <p class="customer-seller">
@@ -195,9 +197,9 @@ $catalog = mysqli_query($conn, $catalog_query);
                                     <span class="customer-pro-badge">★ Mitra Unggul</span>
                                 <?php endif; ?>
                             </p>
-                            <p><?= htmlspecialchars($product['grade'] ?: 'Grade standar', ENT_QUOTES, 'UTF-8'); ?> · Panen <?= date('d/m/Y', strtotime($product['tgl_panen'])); ?></p>
+                            <p><?= htmlspecialchars($product['grade'] ?: 'Grade Standar', ENT_QUOTES, 'UTF-8'); ?> · Panen <?= date('d/m/Y', strtotime($product['tgl_panen'])); ?></p>
                             <dl class="customer-product-details">
-                                <div><dt>Stok tersedia</dt><dd><?= number_format($available, 2, ',', '.'); ?> kg</dd></div>
+                                <div><dt>Stok Tersedia</dt><dd><?= number_format($available, 2, ',', '.'); ?> kg</dd></div>
                                 <div>
                                     <dt>Harga</dt>
                                     <dd>

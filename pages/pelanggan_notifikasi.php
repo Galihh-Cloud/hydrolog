@@ -21,7 +21,7 @@ uasort($notifications, function ($first, $second) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notifikasi Pelanggan - Hydrolog</title>
+    <title>Status Pesanan - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
@@ -30,23 +30,25 @@ uasort($notifications, function ($first, $second) {
     <main class="page-content customer-content">
         <section class="dashboard-intro customer-intro">
             <div>
-                <span class="eyebrow">Pembaruan Status</span>
-                <h1>Notifikasi Terbaru</h1>
+                <span class="eyebrow">Pelacakan Pesanan</span>
+                <h1>Status Pesanan</h1>
                 <p>Pembaruan status pemrosesan dan pengiriman pesanan Anda secara berurutan.</p>
             </div>
-            <a class="dashboard-primary-action" href="pelanggan_pesanan.php">Kelola Pesanan</a>
+            <div class="dashboard-intro-actions">
+                <a class="dashboard-primary-action" href="pelanggan_pesanan.php">Kelola Pesanan</a>
+            </div>
         </section>
 
         <section class="customer-section" aria-labelledby="notifications-title">
             <div class="dashboard-section-heading">
                 <div>
-                    <h2 id="notifications-title">Riwayat Pembaruan Pesanan</h2>
+                    <h2 id="notifications-title">Riwayat Pembaruan Status Pesanan</h2>
                     <p>Diurutkan berdasarkan waktu pembaruan terakhir dari kebun.</p>
                 </div>
             </div>
             <?php if (!$notifications): ?>
                 <article class="dashboard-panel customer-empty">
-                    <h3>Belum ada notifikasi</h3>
+                    <h3>Belum Ada Pembaruan Status</h3>
                     <p>Informasi status pesanan akan tampil di sini setelah transaksi tercatat.</p>
                 </article>
             <?php else: ?>
@@ -58,7 +60,7 @@ uasort($notifications, function ($first, $second) {
                                 <strong>Pesanan #<?= (int) $id_penjualan; ?>: <?= htmlspecialchars($notification['status'], ENT_QUOTES, 'UTF-8'); ?></strong>
                                 <p><?= $notification['resi'] ? 'Resi ' . htmlspecialchars($notification['resi'], ENT_QUOTES, 'UTF-8') . ' · ' : ''; ?>Diperbarui <?= date('d/m/Y H:i', strtotime($notification['diperbarui_pada'])); ?></p>
                             </div>
-                            <a href="pelanggan_pesanan.php">Lihat pesanan</a>
+                            <a href="pelanggan_pesanan.php">Lihat Pesanan</a>
                         </article>
                     <?php endforeach; ?>
                 </div>

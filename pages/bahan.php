@@ -169,19 +169,19 @@ if (!$items) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventaris Bahan - Hydrolog</title>
+    <title>Inventaris Bahan - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
-    <header class="app-header">
+    <header class="app-header" data-role="<?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8'); ?>">
         <div class="header-inner">
-            <a class="brand" href="dashboard.php"><span class="brand-mark" aria-hidden="true">♧</span><span class="brand-name">Hydro<span>log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span></a>
-            <div class="header-actions"><span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($_SESSION['role'], ENT_QUOTES, 'UTF-8'); ?></span><a class="logout-link" href="../auth/logout.php">Keluar</a></div>
+            <a class="brand" href="dashboard.php"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span><span class="brand-name">Hydro<span>Log</span><small>MANAJEMEN &amp; TRACEABILITY</small></span></a>
+            <div class="header-actions"><span class="user-chip"><?= htmlspecialchars($_SESSION['nama'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars(ucfirst($_SESSION['role']), ENT_QUOTES, 'UTF-8'); ?></span><a class="logout-link" href="../auth/logout.php">Keluar</a></div>
         </div>
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-        <h1 data-eyebrow="<?= $is_admin ? 'Pemantauan Inventaris Mitra' : 'Inventaris Kebun'; ?>"><?= $is_admin ? 'Pemantauan Inventaris Bahan Mitra' : 'Inventaris bahan kebun'; ?></h1>
+        <h1 data-eyebrow="<?= $is_admin ? 'Pemantauan Inventaris Mitra' : 'Inventaris Kebun'; ?>"><?= $is_admin ? 'Pemantauan Inventaris Bahan Mitra' : 'Inventaris Bahan Kebun'; ?></h1>
         <p><?= $is_admin
             ? 'Pantau ketersediaan benih, nutrisi, dan media tanam yang digunakan oleh masing-masing kebun mitra.'
             : 'Kelola stok benih, nutrisi, media tanam, dan bahan operasional kebun Anda.'; ?></p>
@@ -189,29 +189,29 @@ if (!$items) {
         <?php if ($notice): ?><p class="form-message is-success" role="status"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
 
         <?php if (!$is_admin): ?>
-        <h3><?= $edit ? 'Ubah data bahan' : 'Tambah bahan'; ?></h3>
+        <h3><?= $edit ? 'Ubah Data Bahan' : 'Tambah Bahan'; ?></h3>
         <form method="post">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <?php if ($edit): ?><input type="hidden" name="id_bahan" value="<?= (int) $edit['id_bahan']; ?>"><?php endif; ?>
-            <label>Nama bahan:</label><br><input type="text" name="nama_bahan" maxlength="100" required value="<?= htmlspecialchars($edit['nama_bahan'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br><br>
+            <label>Nama Bahan:</label><br><input type="text" name="nama_bahan" maxlength="100" required value="<?= htmlspecialchars($edit['nama_bahan'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br><br>
             <label>Kategori:</label><br>
-            <select name="kategori" required>
-                <option value="">Pilih kategori</option>
+            <select name="kategori" id="kategoriSelect" required>
+                <option value="">-- Pilih Kategori --</option>
                 <?php foreach ($categories as $category): ?><option value="<?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?>" <?= ($edit['kategori'] ?? '') === $category ? 'selected' : ''; ?>><?= htmlspecialchars($category, ENT_QUOTES, 'UTF-8'); ?></option><?php endforeach; ?>
             </select><br><br>
             <label>Satuan:</label><br><input type="text" name="satuan" maxlength="20" required placeholder="Contoh: liter, bungkus, slab" value="<?= htmlspecialchars($edit['satuan'] ?? '', ENT_QUOTES, 'UTF-8'); ?>"><br><br>
-            <label>Stok saat ini:</label><br><input type="number" name="stok" min="0" step="0.01" required value="<?= htmlspecialchars((string) ($edit['stok'] ?? '0'), ENT_QUOTES, 'UTF-8'); ?>"><br><br>
-            <label>Harga per satuan:</label><br><input type="number" name="harga_satuan" min="0" step="0.01" required value="<?= htmlspecialchars((string) ($edit['harga_satuan'] ?? '0'), ENT_QUOTES, 'UTF-8'); ?>"><br><br>
+            <label>Stok Saat Ini:</label><br><input type="number" name="stok" min="0" step="0.01" required value="<?= htmlspecialchars((string) ($edit['stok'] ?? '0'), ENT_QUOTES, 'UTF-8'); ?>"><br><br>
+            <label>Harga per Satuan:</label><br><input type="number" name="harga_satuan" min="0" step="0.01" required value="<?= htmlspecialchars((string) ($edit['harga_satuan'] ?? '0'), ENT_QUOTES, 'UTF-8'); ?>"><br><br>
             <fieldset class="subtype-fields">
-                <legend>Detail kategori</legend>
+                <legend>Detail Kategori</legend>
                 <p class="subtype-description" id="subtype-description" aria-live="polite">Pilih kategori bahan untuk menampilkan detail yang sesuai.</p>
                 <div class="subtype-group" data-category="Benih" hidden>
                     <div class="subtype-field">
-                        <label for="varietas">Varietas benih</label>
+                        <label for="varietas">Varietas Benih</label>
                         <input id="varietas" type="text" name="varietas" maxlength="100" placeholder="Contoh: Selada Grand Rapids" value="<?= htmlspecialchars($edit['varietas'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                     <div class="subtype-field">
-                        <label for="daya_kecambah">Daya kecambah</label>
+                        <label for="daya_kecambah">Daya Kecambah</label>
                         <div class="subtype-input-unit">
                             <input id="daya_kecambah" type="number" name="daya_kecambah" min="0" max="100" step="0.01" placeholder="Contoh: 92" value="<?= htmlspecialchars((string) ($edit['daya_kecambah'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>">
                             <span>%</span>
@@ -220,7 +220,7 @@ if (!$items) {
                 </div>
                 <div class="subtype-group" data-category="Nutrisi" hidden>
                     <div class="subtype-field">
-                        <label for="jenis_larutan">Jenis larutan</label>
+                        <label for="jenis_larutan">Jenis Larutan</label>
                         <input id="jenis_larutan" type="text" name="jenis_larutan" maxlength="100" placeholder="Contoh: AB Mix Sayur Daun" value="<?= htmlspecialchars($edit['jenis_larutan'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                     <div class="subtype-field">
@@ -233,31 +233,31 @@ if (!$items) {
                 </div>
                 <div class="subtype-group" data-category="Media Tanam" hidden>
                     <div class="subtype-field">
-                        <label for="jenis_media">Jenis media</label>
+                        <label for="jenis_media">Jenis Media</label>
                         <input id="jenis_media" type="text" name="jenis_media" maxlength="100" placeholder="Contoh: Rockwool" value="<?= htmlspecialchars($edit['jenis_media'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                     <div class="subtype-field">
-                        <label for="ukuran">Ukuran media</label>
+                        <label for="ukuran">Ukuran Media</label>
                         <input id="ukuran" type="text" name="ukuran" maxlength="50" placeholder="Contoh: 100x15x7.5 cm" value="<?= htmlspecialchars($edit['ukuran'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                 </div>
             </fieldset>
-            <button type="submit" name="simpan_bahan" value="1">Simpan bahan</button>
+            <button type="submit" name="simpan_bahan" value="1">Simpan Bahan</button>
             <?php if ($edit): ?><a href="bahan.php">Batal</a><?php endif; ?>
         </form>
         <?php endif; ?>
 
-        <h3>Daftar bahan</h3>
+        <h3>Daftar Bahan</h3>
         <div class="data-table-wrap">
             <table class="data-table data-table-compact">
                 <thead>
                     <tr>
                         <?php if ($is_admin): ?><th>Kebun Mitra</th><?php endif; ?>
-                        <th>Nama bahan</th>
+                        <th>Nama Bahan</th>
                         <th>Kategori</th>
                         <th>Detail</th>
                         <th>Stok</th>
-                        <th>Harga/satuan</th>
+                        <th>Harga/Satuan</th>
                         <?php if (!$is_admin): ?><th>Aksi</th><?php endif; ?>
                     </tr>
                 </thead>
@@ -299,7 +299,7 @@ if (!$items) {
     </main>
     <?php if (!$is_admin): ?>
     <script>
-        const categorySelect = document.querySelector('select[name="kategori"]');
+        const categorySelect = document.getElementById('kategoriSelect');
         const subtypeGroups = document.querySelectorAll('.subtype-group');
         const subtypeDescription = document.getElementById('subtype-description');
 
@@ -310,6 +310,9 @@ if (!$items) {
             subtypeGroups.forEach((group) => {
                 const isSelected = group.dataset.category === category;
                 group.hidden = !isSelected;
+                group.querySelectorAll('input').forEach((input) => {
+                    input.required = isSelected;
+                });
                 hasDetails = hasDetails || isSelected;
             });
 
@@ -323,8 +326,10 @@ if (!$items) {
             }
         }
 
-        categorySelect.addEventListener('change', updateSubtypeFields);
-        updateSubtypeFields();
+        if (categorySelect) {
+            categorySelect.addEventListener('change', updateSubtypeFields);
+            updateSubtypeFields();
+        }
     </script>
     <?php endif; ?>
 </body>
