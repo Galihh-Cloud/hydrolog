@@ -53,8 +53,8 @@ if (isset($_POST['login'])) {
         </a>
         <div class="story-content">
             <div class="story-copy">
-                <h1>Kelola Hidroponik<br>dalam Satu Tempat.</h1>
-                <p>Pantau nutrisi, kelola hasil panen, dan ikuti pesanan langsung dari dashboard HydroLog.</p>
+                <h1>Tumbuh Terukur<br>Sampai ke Tanganmu.</h1>
+                <p>PPantau nutrisi, kelola hasil panen, dan pesan langsung dengan jejak batch yang jelas di HydroLog.</p>
             </div>
             <div class="login-features">
                 <article class="login-feature">
