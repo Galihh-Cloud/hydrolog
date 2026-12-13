@@ -9,7 +9,6 @@ Sistem monitoring dan marketplace hidroponik berbasis **PHP dan MySQL**: petani 
 - [Prasyarat](#prasyarat)
 - [Instalasi](#instalasi)
 - [Menjalankan Aplikasi](#menjalankan-aplikasi)
-- [Akun Demo](#akun-demo)
 - [Cara Penggunaan](#cara-penggunaan)
 - [Monetisasi & Paket](#monetisasi--paket)
 - [Struktur Proyek](#struktur-proyek)
@@ -94,20 +93,6 @@ php -S 127.0.0.1:8000
 
 Lalu buka **http://127.0.0.1:8000/** di browser. Halaman `/` akan mengalihkan pengguna sesuai role: pelanggan ke portal pelanggan, admin/petani ke dashboard.
 
-## Akun Demo
-
-Data demo pada `hydrolog.sql` berisi akun berikut (password disimpan sebagai hash bcrypt):
-
-| Role | Username | Password |
-|---|---|---|
-| Admin | `admin` | `admin123` |
-| Pelanggan | `pelanggan` | `pelanggan123` |
-| Petani | `petani` | *tidak tercatat di dump* — buat akun petani baru lewat halaman **Register**, lalu aktifkan dari halaman admin (*Data Petani → verifikasi mitra*) |
-
-Akun demo lain yang ikut terimpor: `ameliaatirta_` (pelanggan) dan `salmahidroponik` (petani, status `pending_mitra`).
-
-> ⚠️ Ganti kata sandi akun demo sebelum aplikasi digunakan di lingkungan bersama atau produksi.
-
 ## Cara Penggunaan
 
 1. **Petani** mendaftar lewat *Register* (nama kebun, kontak/WhatsApp, alamat kebun) dan menunggu verifikasi admin, kemudian mengelola kebunnya: *Data Tanaman*, *Sistem & Instalasi Kebun*, *Batch Tanam*, *Panen*, *Bahan & Pemakaian*, *Monitoring Nutrisi*, dan *Hama & Penyakit*.
@@ -172,12 +157,12 @@ hydrolog/
 - Query utama memakai prepared statements; input ditampilkan kembali dengan escaping (`htmlspecialchars`).
 - Akses halaman dibatasi per role melalui `auth/role_guard.php`; form pelanggan dilindungi token CSRF.
 - Form pelanggan memakai transaksi database saat pembuatan pesanan agar stok tidak terhitung ganda.
-- Untuk produksi: gunakan HTTPS, ganti seluruh password demo, dan simpan kredensial database di luar repository.
+- Untuk produksi: gunakan HTTPS, tetapkan password yang kuat untuk seluruh akun, dan simpan kredensial database di luar repository.
 
 ## Troubleshooting
 
 - **“Koneksi database gagal”** — pastikan MySQL berjalan, database `hydrolog` sudah dibuat, `hydrolog.sql` sudah diimpor, dan kredensial di `config/koneksi.php` benar.
-- **Login selalu gagal** — pastikan akun demo yang dipakai sesuai tabel di atas, atau buat akun baru lewat *Register*. Akun petani baru harus diverifikasi admin dulu sebelum bisa dipakai penuh.
+- **Login selalu gagal** — pastikan username dan password yang dimasukkan benar, atau buat akun baru lewat *Register*. Akun petani baru harus diverifikasi admin dulu sebelum bisa dipakai penuh.
 - **Produk tampil tapi tidak bisa dipesan** — lot panen tersebut belum memiliki harga (`harga_per_kg` = 0) sehingga tombol pesan nonaktif (“Harga Belum Ditentukan”); lengkapi harga pada pencatatan panennya.
 - **Stok di katalog tidak berkurang** — stok tersedia adalah berat panen dikurangi total berat pada `detail_penjualan`; periksa apakah pesanan benar-benar tersimpan di halaman *Pesanan*.
 - **Foto tidak tampil** — pastikan file fotonya ada di `assets/images/` sesuai nama pada database dan folder tersebut dapat dibaca/diakses web server.
