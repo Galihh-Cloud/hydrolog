@@ -35940,6 +35940,2784 @@
           ]
         }
       ]
+    },
+    {
+      "type": "page",
+      "id": "uBEdQ",
+      "name": "Bahan Tayang HydroLog",
+      "children": [
+        {
+          "type": "frame",
+          "id": "fPwgl",
+          "x": 0,
+          "y": 0,
+          "name": "Pembagian Tugas Slide",
+          "width": 1920,
+          "height": 1080,
+          "fill": "$green-900",
+          "cornerRadius": 24,
+          "layout": "vertical",
+          "gap": 18,
+          "padding": [
+            44,
+            52
+          ],
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "CqU6g",
+              "name": "Tugas Header",
+              "width": "fill_container",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "g3ESo",
+                  "name": "Tugas Header Text",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "r3tIjU",
+                      "name": "Tugas Judul",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "Inter",
+                      "fontSize": 64,
+                      "fontWeight": "800",
+                      "letterSpacing": 1,
+                      "lineHeight": 1.3,
+                      "content": "PEMBAGIAN TUGAS"
+                    },
+                    {
+                      "type": "text",
+                      "id": "yh9sz",
+                      "name": "Tugas Sub",
+                      "width": "fill_container",
+                      "fill": "$green-100",
+                      "fontFamily": "Inter",
+                      "fontSize": 19,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Terdapat beberapa tugas yang dibagi sesuai tanggung jawab masing-masing sebagai berikut — backend: Amelia Tirtaputri · frontend: Galih Stiawan.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "ellipse",
+                  "id": "j5c78",
+                  "name": "Tugas Bintang",
+                  "width": 76,
+                  "height": 76,
+                  "fill": "$gold"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "YTzrf",
+              "name": "Tugas Tabel",
+              "width": "fill_container",
+              "stroke": "$ink",
+              "strokeWidth": 1.5,
+              "fill": "$surface",
+              "cornerRadius": 10,
+              "layout": "vertical",
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "O4DJU",
+                  "name": "Tugas Head Row",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "bottom": 1.5
+                  },
+                  "fill": "$green-50",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lBBm4",
+                      "name": "Head No",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 17,
+                      "fontWeight": "700",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "No",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "nnLrE",
+                      "name": "Head Progres",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 17,
+                      "fontWeight": "700",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "Progres",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "G9BmN",
+                      "name": "Head Minggu 1",
+                      "width": 112,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "700",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "Minggu ke-1",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Pbgxm",
+                      "name": "Head Minggu 2",
+                      "width": 112,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "700",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "Minggu ke-2",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ltuYM",
+                      "name": "Head Minggu 3",
+                      "width": 112,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "700",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "Minggu ke-3",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "aYj8z",
+                      "name": "Head Minggu 4",
+                      "width": 112,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "700",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "Minggu ke-4",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "YfeE7",
+                      "name": "Head PJ",
+                      "width": 310,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 17,
+                      "fontWeight": "700",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "PJ",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zd7XG",
+                  "name": "Tugas Row 1",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "fQdxN",
+                      "name": "Tugas No 1",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "1",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "O1RLEI",
+                      "name": "Tugas Progres 1",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Perencanaan ide & setup repository GitHub",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "R84w9",
+                      "name": "Tugas Sel 1 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "oadJo",
+                          "name": "Tugas Bar 1 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p0CWpZ",
+                      "name": "Tugas Sel 1 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "h4igoP",
+                          "name": "Tugas Kosong 1 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sVZ8x",
+                      "name": "Tugas Sel 1 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "SZIGY",
+                          "name": "Tugas Kosong 1 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AVsHB",
+                      "name": "Tugas Sel 1 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "e98W29",
+                          "name": "Tugas Kosong 1 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pcOMR",
+                      "name": "Tugas PJ Cell 1",
+                      "width": 310,
+                      "fill": "$green-100",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "SfoEJ",
+                          "name": "Tugas PJ 1",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Seluruh Anggota"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "m7oN6",
+                  "name": "Tugas Row 2",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "y1Iq6r",
+                      "name": "Tugas No 2",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "2",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "awxK5",
+                      "name": "Tugas Progres 2",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Perancangan ERD & struktur database (entitas dan relasinya)",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lsIpW",
+                      "name": "Tugas Sel 2 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "GQu2r",
+                          "name": "Tugas Kosong 2 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KMjVS",
+                      "name": "Tugas Sel 2 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "YW9y1",
+                          "name": "Tugas Bar 2 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x9nYM",
+                      "name": "Tugas Sel 2 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "W37Ap",
+                          "name": "Tugas Kosong 2 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hbLHQ",
+                      "name": "Tugas Sel 2 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Ja59z",
+                          "name": "Tugas Kosong 2 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "X7ZFuM",
+                      "name": "Tugas PJ Cell 2",
+                      "width": 310,
+                      "fill": "#FFF3C4",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ddJ4F",
+                          "name": "Tugas PJ 2",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Amelia Tirtaputri"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "cqdKp",
+                  "name": "Tugas Row 3",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "VVIJt",
+                      "name": "Tugas No 3",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "3",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "llPI2",
+                      "name": "Tugas Progres 3",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Perancangan UI/UX & wireframe aplikasi",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s35Y2",
+                      "name": "Tugas Sel 3 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "fWTqU",
+                          "name": "Tugas Kosong 3 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UFCAV",
+                      "name": "Tugas Sel 3 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "tu551",
+                          "name": "Tugas Bar 3 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lrvst",
+                      "name": "Tugas Sel 3 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "y0cWyy",
+                          "name": "Tugas Kosong 3 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wMGIp",
+                      "name": "Tugas Sel 3 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "G1BI5c",
+                          "name": "Tugas Kosong 3 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WUU3h",
+                      "name": "Tugas PJ Cell 3",
+                      "width": 310,
+                      "fill": "#FDEBD0",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "agY2Y",
+                          "name": "Tugas PJ 3",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Galih Stiawan"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DaSwb",
+                  "name": "Tugas Row 4",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "pLbH4",
+                      "name": "Tugas No 4",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "4",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z4R4D",
+                      "name": "Tugas Progres 4",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Pembuatan database & koneksi database (hydrolog.sql, koneksi.php)",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "W9qwqY",
+                      "name": "Tugas Sel 4 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "bnMvB",
+                          "name": "Tugas Kosong 4 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xk3FC",
+                      "name": "Tugas Sel 4 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "lhTA2",
+                          "name": "Tugas Bar 4 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jWtxe",
+                      "name": "Tugas Sel 4 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "R8ncVa",
+                          "name": "Tugas Kosong 4 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GE2tE",
+                      "name": "Tugas Sel 4 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "SXxZ8",
+                          "name": "Tugas Kosong 4 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Tiwzw",
+                      "name": "Tugas PJ Cell 4",
+                      "width": 310,
+                      "fill": "#FFF3C4",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "X7P2pC",
+                          "name": "Tugas PJ 4",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Amelia Tirtaputri"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "lo3HJ",
+                  "name": "Tugas Row 5",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "u808n",
+                      "name": "Tugas No 5",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "5",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "SicFV",
+                      "name": "Tugas Progres 5",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Pembuatan & penyesuaian styling CSS dashboard sesuai UI/UX",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Cg72V",
+                      "name": "Tugas Sel 5 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "u1Pya",
+                          "name": "Tugas Kosong 5 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "B7qph",
+                      "name": "Tugas Sel 5 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "s0sy3Y",
+                          "name": "Tugas Bar 5 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "S7fFK",
+                      "name": "Tugas Sel 5 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "fjKZY",
+                          "name": "Tugas Kosong 5 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PWfDQ",
+                      "name": "Tugas Sel 5 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "VLQ8O",
+                          "name": "Tugas Kosong 5 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jq9H1",
+                      "name": "Tugas PJ Cell 5",
+                      "width": 310,
+                      "fill": "#FDEBD0",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OrGub",
+                          "name": "Tugas PJ 5",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Galih Stiawan"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Q73gkx",
+                  "name": "Tugas Row 6",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BJk3W",
+                      "name": "Tugas No 6",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "6",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "kBh6h",
+                      "name": "Tugas Progres 6",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Pembuatan CRUD tanaman, instalasi, batch tanam & monitoring nutrisi",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t1vYvq",
+                      "name": "Tugas Sel 6 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "FLYWC",
+                          "name": "Tugas Kosong 6 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i5vgk",
+                      "name": "Tugas Sel 6 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "AvRPc",
+                          "name": "Tugas Bar 6 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ycMsH",
+                      "name": "Tugas Sel 6 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "MbYh5",
+                          "name": "Tugas Bar 6 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Q6yeKn",
+                      "name": "Tugas Sel 6 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "FzTOj",
+                          "name": "Tugas Kosong 6 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a7iCcm",
+                      "name": "Tugas PJ Cell 6",
+                      "width": 310,
+                      "fill": "#FFF3C4",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "zuhYS",
+                          "name": "Tugas PJ 6",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Amelia Tirtaputri"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "f6cfLN",
+                  "name": "Tugas Row 7",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PQekZ",
+                      "name": "Tugas No 7",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "7",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "DxbTd",
+                      "name": "Tugas Progres 7",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Penyesuaian tampilan halaman CRUD (tanaman, batch, monitoring, dll.)",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MQCmr",
+                      "name": "Tugas Sel 7 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "UJa0m",
+                          "name": "Tugas Kosong 7 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ofOew",
+                      "name": "Tugas Sel 7 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "MGDpm",
+                          "name": "Tugas Bar 7 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v99xqP",
+                      "name": "Tugas Sel 7 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "G8ruM",
+                          "name": "Tugas Bar 7 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qsYzz",
+                      "name": "Tugas Sel 7 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "UBLPU",
+                          "name": "Tugas Kosong 7 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "M3J7a",
+                      "name": "Tugas PJ Cell 7",
+                      "width": 310,
+                      "fill": "#FDEBD0",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "XGdqe",
+                          "name": "Tugas PJ 7",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Galih Stiawan"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "i0ArtU",
+                  "name": "Tugas Row 8",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vUkQq",
+                      "name": "Tugas No 8",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "8",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "w44pFQ",
+                      "name": "Tugas Progres 8",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Pembuatan modul bahan, hama, panen & pesanan (backend)",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rw24d",
+                      "name": "Tugas Sel 8 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "cxxEf",
+                          "name": "Tugas Kosong 8 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "b4tE9F",
+                      "name": "Tugas Sel 8 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "jY5gG",
+                          "name": "Tugas Kosong 8 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "M0YqDa",
+                      "name": "Tugas Sel 8 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "jTvU5",
+                          "name": "Tugas Bar 8 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "n2uZ0w",
+                      "name": "Tugas Sel 8 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "YpO2G",
+                          "name": "Tugas Kosong 8 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pCXU8",
+                      "name": "Tugas PJ Cell 8",
+                      "width": 310,
+                      "fill": "#FFF3C4",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "w4sWC",
+                          "name": "Tugas PJ 8",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Amelia Tirtaputri"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "t62Ju",
+                  "name": "Tugas Row 9",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "NTwzA",
+                      "name": "Tugas No 9",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "9",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "TZF8D",
+                      "name": "Tugas Progres 9",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Modernisasi tampilan halaman utama & portal pelanggan (frontend)",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CAuii",
+                      "name": "Tugas Sel 9 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "LEo8U",
+                          "name": "Tugas Kosong 9 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ozn2A",
+                      "name": "Tugas Sel 9 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "dSBl7",
+                          "name": "Tugas Kosong 9 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ktCdD",
+                      "name": "Tugas Sel 9 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "DCOVY",
+                          "name": "Tugas Bar 9 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UpfaU",
+                      "name": "Tugas Sel 9 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "HBUnU",
+                          "name": "Tugas Kosong 9 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gb5B9",
+                      "name": "Tugas PJ Cell 9",
+                      "width": 310,
+                      "fill": "#FDEBD0",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "E25wb",
+                          "name": "Tugas PJ 9",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Galih Stiawan"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tKu0j",
+                  "name": "Tugas Row 10",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "wgMsV",
+                      "name": "Tugas No 10",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "10",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dVo3f",
+                      "name": "Tugas Progres 10",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Sistem multi-petani, registrasi mitra & verifikasi akun",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MqdcB",
+                      "name": "Tugas Sel 10 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "w2Z3j7",
+                          "name": "Tugas Kosong 10 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jMb1i",
+                      "name": "Tugas Sel 10 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "C0sjJL",
+                          "name": "Tugas Kosong 10 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TnVGq",
+                      "name": "Tugas Sel 10 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "LVntN",
+                          "name": "Tugas Bar 10 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "U2OQCQ",
+                      "name": "Tugas Sel 10 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "b8cLd",
+                          "name": "Tugas Kosong 10 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aR4wm",
+                      "name": "Tugas PJ Cell 10",
+                      "width": 310,
+                      "fill": "#FFF3C4",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ZFP0p",
+                          "name": "Tugas PJ 10",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Amelia Tirtaputri"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "joPU3",
+                  "name": "Tugas Row 11",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vqzBU",
+                      "name": "Tugas No 11",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "11",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OADam",
+                      "name": "Tugas Progres 11",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Penambahan elemen visual: maskot login, banner welcome & foto produk",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ONZte",
+                      "name": "Tugas Sel 11 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "PZDSu",
+                          "name": "Tugas Kosong 11 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "af5GM",
+                      "name": "Tugas Sel 11 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "ZDHj2",
+                          "name": "Tugas Kosong 11 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GlVWQ",
+                      "name": "Tugas Sel 11 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "jRxod",
+                          "name": "Tugas Bar 11 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "cspS3",
+                      "name": "Tugas Sel 11 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "TPosi",
+                          "name": "Tugas Kosong 11 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Gsa3a",
+                      "name": "Tugas PJ Cell 11",
+                      "width": 310,
+                      "fill": "#FDEBD0",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "BH8uK",
+                          "name": "Tugas PJ 11",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Galih Stiawan"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "twgAB",
+                  "name": "Tugas Row 12",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RwGQh",
+                      "name": "Tugas No 12",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "12",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "sSR3J",
+                      "name": "Tugas Progres 12",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Fitur pemesanan mandiri pelanggan & harga panen tetap (backend)",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "z3bhn",
+                      "name": "Tugas Sel 12 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "f3Eas",
+                          "name": "Tugas Kosong 12 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gF52X",
+                      "name": "Tugas Sel 12 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "MeVgR",
+                          "name": "Tugas Kosong 12 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RQ9xd",
+                      "name": "Tugas Sel 12 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "gOSMa",
+                          "name": "Tugas Bar 12 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J5Qtv",
+                      "name": "Tugas Sel 12 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Km07c",
+                          "name": "Tugas Bar 12 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "o1WLEh",
+                      "name": "Tugas PJ Cell 12",
+                      "width": 310,
+                      "fill": "#FFF3C4",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "KmMwV",
+                          "name": "Tugas PJ 12",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Amelia Tirtaputri"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "oiuZk",
+                  "name": "Tugas Row 13",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xyKeN",
+                      "name": "Tugas No 13",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "13",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "r1NOK",
+                      "name": "Tugas Progres 13",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Perbaikan & finalisasi tampilan pelanggan dan halaman lainnya",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Coxgf",
+                      "name": "Tugas Sel 13 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "NhE7s",
+                          "name": "Tugas Kosong 13 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XXmWN",
+                      "name": "Tugas Sel 13 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "HZZKw",
+                          "name": "Tugas Kosong 13 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GyVhD",
+                      "name": "Tugas Sel 13 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "h1y2d",
+                          "name": "Tugas Kosong 13 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xJTmr",
+                      "name": "Tugas Sel 13 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "FoaGQ",
+                          "name": "Tugas Bar 13 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MQdxk",
+                      "name": "Tugas PJ Cell 13",
+                      "width": 310,
+                      "fill": "#FDEBD0",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "AevnD",
+                          "name": "Tugas PJ 13",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Galih Stiawan"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yObMD",
+                  "name": "Tugas Row 14",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RTsu9",
+                      "name": "Tugas No 14",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "14",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tM7Xq",
+                      "name": "Tugas Progres 14",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Laporan bulanan, ekspor database & finalisasi backend",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yN6Ap",
+                      "name": "Tugas Sel 14 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "DhI9C",
+                          "name": "Tugas Kosong 14 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "L1s94c",
+                      "name": "Tugas Sel 14 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "dwqdn",
+                          "name": "Tugas Kosong 14 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "z2oNJ",
+                      "name": "Tugas Sel 14 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "tqk0z",
+                          "name": "Tugas Kosong 14 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uSBH7",
+                      "name": "Tugas Sel 14 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "CY1sg",
+                          "name": "Tugas Bar 14 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "c0kRxo",
+                      "name": "Tugas PJ Cell 14",
+                      "width": 310,
+                      "fill": "#FFF3C4",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "i4gvQo",
+                          "name": "Tugas PJ 14",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Amelia Tirtaputri"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TAVvJ",
+                  "name": "Tugas Row 15",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "s9TjAj",
+                      "name": "Tugas No 15",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "15",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "VMRQb",
+                      "name": "Tugas Progres 15",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Pembuatan design system & bahan tayang",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rso1U",
+                      "name": "Tugas Sel 15 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "Nr9H1",
+                          "name": "Tugas Kosong 15 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OSkOd",
+                      "name": "Tugas Sel 15 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "ncq79",
+                          "name": "Tugas Kosong 15 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a99Gq",
+                      "name": "Tugas Sel 15 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "HF7nf",
+                          "name": "Tugas Kosong 15 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "y5r1Q",
+                      "name": "Tugas Sel 15 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "pyZjg",
+                          "name": "Tugas Bar 15 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qs8if",
+                      "name": "Tugas PJ Cell 15",
+                      "width": 310,
+                      "fill": "#FDEBD0",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Uc3FI",
+                          "name": "Tugas PJ 15",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Galih Stiawan"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "g8wLxN",
+                  "name": "Tugas Row 16",
+                  "width": "fill_container",
+                  "stroke": "$line",
+                  "strokeWidth": {
+                    "top": 1
+                  },
+                  "fill": "$surface",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "In05p",
+                      "name": "Tugas No 16",
+                      "width": 60,
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "lineHeight": 1.3,
+                      "textAlign": "center",
+                      "content": "16",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "cDShv",
+                      "name": "Tugas Progres 16",
+                      "width": "fill_container",
+                      "fill": "$ink",
+                      "fontFamily": "Inter",
+                      "fontSize": 16,
+                      "fontWeight": "400",
+                      "lineHeight": 1.3,
+                      "content": "Finalisasi website & uji coba keseluruhan",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uLRbl",
+                      "name": "Tugas Sel 16 M1",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "K4pAYX",
+                          "name": "Tugas Kosong 16 M1",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HfEJw",
+                      "name": "Tugas Sel 16 M2",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "tY8yN",
+                          "name": "Tugas Kosong 16 M2",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "THHum",
+                      "name": "Tugas Sel 16 M3",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "ufcqg",
+                          "name": "Tugas Kosong 16 M3",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#00000000",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Hes6L",
+                      "name": "Tugas Sel 16 M4",
+                      "width": 112,
+                      "padding": [
+                        8,
+                        6
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "oMFgu",
+                          "name": "Tugas Bar 16 M4",
+                          "width": "fill_container",
+                          "height": 20,
+                          "fill": "#7FB3E8",
+                          "cornerRadius": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Qa4G5",
+                      "name": "Tugas PJ Cell 16",
+                      "width": 310,
+                      "fill": "$green-100",
+                      "padding": [
+                        9,
+                        10
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "T99YsT",
+                          "name": "Tugas PJ 16",
+                          "fill": "$ink",
+                          "fontFamily": "Inter",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "lineHeight": 1.3,
+                          "textAlign": "center",
+                          "content": "Seluruh Anggota"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "UfxEx",
+              "name": "Tugas Foot",
+              "width": "fill_container",
+              "fill": "$green-100",
+              "fontFamily": "Inter",
+              "fontSize": 14,
+              "fontWeight": "400",
+              "lineHeight": 1.3,
+              "content": "Sumber: riwayat commit github.com/Galihh-Cloud/hidrolog (30 Nov–13 Des 2026) · Minggu 1 = 30 Nov · Minggu 2 = 4 Des · Minggu 3 = 6 Des · Minggu 4 = 10–13 Des 2026 · Backend: Amelia Tirtaputri · Frontend: Galih Stiawan.",
+              "textGrowth": "fixed-width"
+            }
+          ]
+        }
+      ]
     }
   ],
   "variables": {
