@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
             if ($tipe_akun === 'pelanggan') {
                 $user_statement = mysqli_prepare(
                     $conn,
-                    "INSERT INTO users (nama, username, password, role, status_akun) VALUES (?, ?, ?, 'pelanggan', NULL)"
+                    "INSERT INTO users (nama, username, password, role, status_akun) VALUES (?, ?, ?, 'pelanggan', 'mitra_aktif')"
                 );
                 if (!$user_statement) {
                     throw new RuntimeException(mysqli_error($conn));
@@ -95,6 +95,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
                 $id_user = mysqli_insert_id($conn);
                 mysqli_stmt_close($user_statement);
 
+                $petani_statement = mysqli_prepare($conn, 'INSERT INTO petani (id_user) VALUES (?)');
+                if (!$petani_statement) {
+                    throw new RuntimeException(mysqli_error($conn));
+                }
+                mysqli_stmt_bind_param($petani_statement, 'i', $id_user);
+                if (!mysqli_stmt_execute($petani_statement)) {
+                    throw new RuntimeException(mysqli_stmt_error($petani_statement));
+                }
+                mysqli_stmt_close($petani_statement);
+
                 mysqli_commit($conn);
                 session_regenerate_id(true);
                 $_SESSION['id_user'] = $id_user;
@@ -126,7 +136,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
     <title>Buat Akun - HydroLog</title>
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
-<body class="login-page">
+<body class="login-page register-page">
     <section class="login-story">
         <a class="brand login-brand" href="../index.php" aria-label="HydroLog beranda">
             <span class="brand-mark" aria-hidden="true">
@@ -153,36 +163,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
             <?php endif; ?>
             <form method="POST" action="">
                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-                
-                <label for="tipe_akun">Daftar sebagai</label>
-                <select id="tipe_akun" name="tipe_akun" style="width:100%; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(13,43,29,0.8); color:#fff; margin-bottom:14px;">
-                    <option value="pelanggan" <?= $tipe_akun === 'pelanggan' ? 'selected' : ''; ?>>Pelanggan (Pembeli Hasil Panen)</option>
-                    <option value="petani_mitra" <?= $tipe_akun === 'petani_mitra' ? 'selected' : ''; ?>>Mitra Petani (Budidaya &amp; Penjual)</option>
-                </select>
 
-                <label for="nama">Nama lengkap</label>
-                <input id="nama" type="text" name="nama" autocomplete="name" maxlength="100" placeholder="Masukkan nama lengkap" value="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?>" required>
-                
-                <label for="username">Nama pengguna</label>
-                <input id="username" type="text" name="username" autocomplete="username" minlength="3" maxlength="50" placeholder="Buat nama pengguna" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>" required>
+                <div class="register-form-grid">
+                    <div class="register-field register-field-full">
+                        <label for="tipe_akun">Daftar sebagai</label>
+                        <select id="tipe_akun" name="tipe_akun">
+                            <option value="pelanggan" <?= $tipe_akun === 'pelanggan' ? 'selected' : ''; ?>>Pelanggan (Pembeli Hasil Panen)</option>
+                            <option value="petani_mitra" <?= $tipe_akun === 'petani_mitra' ? 'selected' : ''; ?>>Mitra Petani (Budidaya &amp; Penjual)</option>
+                        </select>
+                    </div>
 
-                <div id="kebunFields" style="display: <?= $tipe_akun === 'petani_mitra' ? 'block' : 'none'; ?>;">
-                    <label for="nama_kebun">Nama Kebun</label>
-                    <input id="nama_kebun" type="text" name="nama_kebun" maxlength="150" placeholder="Contoh: Kebun Hidroponik Segar" value="<?= htmlspecialchars($nama_kebun, ENT_QUOTES, 'UTF-8'); ?>">
-                    
-                    <label for="kontak">Kontak / WhatsApp</label>
-                    <input id="kontak" type="text" name="kontak" maxlength="50" placeholder="Contoh: 081234567890" value="<?= htmlspecialchars($kontak, ENT_QUOTES, 'UTF-8'); ?>">
-                    
-                    <label for="alamat_kebun">Alamat Kebun</label>
-                    <input id="alamat_kebun" type="text" name="alamat_kebun" placeholder="Alamat lokasi kebun produksi" value="<?= htmlspecialchars($alamat_kebun, ENT_QUOTES, 'UTF-8'); ?>">
+                    <div class="register-field">
+                        <label for="nama">Nama lengkap</label>
+                        <input id="nama" type="text" name="nama" autocomplete="name" maxlength="100" placeholder="Masukkan nama lengkap" value="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?>" required>
+                    </div>
+
+                    <div class="register-field">
+                        <label for="username">Nama pengguna</label>
+                        <input id="username" type="text" name="username" autocomplete="username" minlength="3" maxlength="50" placeholder="Buat nama pengguna" value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>" required>
+                    </div>
+
+                    <div id="kebunFields" class="register-kebun-fields"<?= $tipe_akun === 'petani_mitra' ? '' : ' hidden'; ?>>
+                        <div class="register-field">
+                            <label for="nama_kebun">Nama Kebun</label>
+                            <input id="nama_kebun" type="text" name="nama_kebun" maxlength="150" placeholder="Contoh: Kebun Segar" value="<?= htmlspecialchars($nama_kebun, ENT_QUOTES, 'UTF-8'); ?>">
+                        </div>
+
+                        <div class="register-field">
+                            <label for="kontak">Kontak / WhatsApp</label>
+                            <input id="kontak" type="text" name="kontak" maxlength="50" placeholder="Contoh: 081234567890" value="<?= htmlspecialchars($kontak, ENT_QUOTES, 'UTF-8'); ?>">
+                        </div>
+
+                        <div class="register-field register-field-full">
+                            <label for="alamat_kebun">Alamat Kebun</label>
+                            <input id="alamat_kebun" type="text" name="alamat_kebun" placeholder="Alamat lokasi kebun produksi" value="<?= htmlspecialchars($alamat_kebun, ENT_QUOTES, 'UTF-8'); ?>">
+                        </div>
+                    </div>
+
+                    <div class="register-field">
+                        <label for="password">Kata sandi</label>
+                        <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Minimal 8 karakter" required>
+                    </div>
+
+                    <div class="register-field">
+                        <label for="password_confirmation">Ulangi kata sandi</label>
+                        <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Ulangi kata sandi" required>
+                    </div>
                 </div>
 
-                <label for="password">Kata sandi</label>
-                <input id="password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Minimal 8 karakter" required>
-                
-                <label for="password_confirmation">Ulangi kata sandi</label>
-                <input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Masukkan ulang kata sandi" required>
-                
                 <button type="submit" name="register">Buat akun <span aria-hidden="true">→</span></button>
             </form>
             <p class="login-signup">Sudah punya akun? <a href="login.php">Masuk</a></p>
@@ -193,7 +221,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
         const tipeSelect = document.getElementById('tipe_akun');
         const kebunFields = document.getElementById('kebunFields');
         tipeSelect.addEventListener('change', function () {
-            kebunFields.style.display = this.value === 'petani_mitra' ? 'block' : 'none';
+            kebunFields.hidden = this.value !== 'petani_mitra';
         });
     </script>
 </body>

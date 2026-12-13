@@ -205,13 +205,13 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
                     : 'Pantau siklus tanam, kondisi nutrisi, komplain pelanggan, dan kapasitas kebun Anda.'; ?></p>
             </div>
             <img class="dashboard-intro-mascot" src="../assets/images/hydrolog-mascot.png" alt="" aria-hidden="true">
-            <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+            <div class="dashboard-intro-actions">
                 <a class="dashboard-primary-action" href="<?= $is_admin ? 'petani_admin.php' : 'batch.php'; ?>">
                     <?= $is_admin ? 'Kelola Mitra (' . (int) $stats['pending_mitra'] . ' Pending)' : '＋ Mulai Batch Tanam'; ?>
                 </a>
                 <?php if (!$is_admin): ?>
-                    <a href="laporan_bulanan.php" style="font-size:13px; font-weight:700; color:#23533a; text-decoration:none;">
-                        📄 Laporan Bulanan PDF <?= $paket_kebun === 'pro' ? '(Pro)' : '(Upgrade Pro)'; ?> →
+                    <a class="dashboard-intro-link" href="laporan_bulanan.php">
+                        Laporan Bulanan PDF <?= $paket_kebun === 'pro' ? '(Pro)' : '(Upgrade Pro)'; ?> →
                     </a>
                 <?php endif; ?>
             </div>
@@ -219,23 +219,23 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
 
         <?php if (!$is_admin): ?>
             <?php if ($status_mitra === 'beku_jualan'): ?>
-                <div class="dashboard-panel" style="background:#fef2f2; border-left:5px solid #dc2626; margin-bottom:20px;">
-                    <strong>⛔ Status Akun: Jualan Kebun Dibekukan Sementara</strong>
-                    <p style="margin:6px 0 0 0;">Produk kebun Anda tidak tampil di katalog pelanggan. Segera tanggapi komplain tertunda di <a href="pesanan.php">Pesanan &amp; Komplain</a> lalu hubungi Admin untuk mengaktifkan kembali jualan.</p>
+                <div class="dashboard-panel farmer-alert is-danger">
+                    <strong>Jualan Kebun Dibekukan Sementara</strong>
+                    <p>Produk kebun Anda tidak tampil di katalog pelanggan. Segera tanggapi komplain tertunda di <a href="pesanan.php">Pesanan &amp; Komplain</a> lalu hubungi Admin untuk mengaktifkan kembali jualan.</p>
                 </div>
             <?php elseif ($status_mitra !== 'mitra_aktif'): ?>
-                <div class="dashboard-panel" style="background:#fffbeb; border-left:5px solid #f59e0b; margin-bottom:20px;">
-                    <strong>⏳ Status Akun: Menunggu Verifikasi Admin</strong>
-                    <p style="margin:6px 0 0 0;">Anda sudah dapat melengkapi <a href="profil_petani.php">Profil Petani</a>, mengatur instalasi, dan mencatat batch tanam. Produk panen Anda akan otomatis tampil di katalog pelanggan setelah Admin menyetujui profil kebun Anda.</p>
+                <div class="dashboard-panel farmer-alert is-warning">
+                    <strong>Menunggu Verifikasi Admin</strong>
+                    <p>Anda sudah dapat melengkapi <a href="profil_petani.php">Profil Petani</a>, mengatur instalasi, dan mencatat batch tanam. Produk panen Anda akan otomatis tampil di katalog pelanggan setelah Admin menyetujui profil kebun Anda.</p>
                 </div>
             <?php else: ?>
-                <div class="dashboard-panel" style="background:#ecfdf5; border-left:5px solid #10b981; margin-bottom:20px; padding:12px 18px;">
-                    <strong>✓ Status Akun: Mitra Penjual Terverifikasi</strong> · Paket: <strong><?= $paket_kebun === 'pro' ? 'PRO (Aktif s.d. ' . date('d/m/Y', strtotime($pro_berlaku_hingga)) . ')' : 'GRATIS (Maks. 2 Unit Instalasi)'; ?></strong> — <a href="profil_petani.php">Kelola Paket &amp; Profil</a>
+                <div class="dashboard-panel farmer-alert is-success">
+                    <strong>Mitra Penjual Terverifikasi</strong> · Paket: <strong><?= $paket_kebun === 'pro' ? 'PRO (Aktif s.d. ' . date('d/m/Y', strtotime($pro_berlaku_hingga)) . ')' : 'GRATIS (Maks. ' . (int) BATAS_INSTALASI_GRATIS . ' Unit Instalasi)'; ?></strong> — <a href="profil_petani.php">Kelola Paket &amp; Profil</a>
                 </div>
             <?php endif; ?>
 
             <?php if ($kena_beku_sla || $kena_peringatan_sla): ?>
-                <div class="dashboard-panel" style="background:#fffbeb; border-left:5px solid #d97706; margin-bottom:20px; padding:12px 18px;">
+                <div class="dashboard-panel farmer-alert is-caution">
                     <strong>⚠️ Perhatian Komplain Belum Ditanggapi:</strong>
                     Ada <strong><?= (int) $unanswered_complaints; ?></strong> komplain menunggu tanggapan (terlama <strong><?= (int) $max_overdue_days; ?> hari</strong>). Batas pembekuan jualan adalah <strong><?= (int) $batas_beku_jumlah; ?> komplain</strong> atau <strong><?= (int) $batas_beku_hari; ?> hari</strong>. Silakan cek <a href="pesanan.php">Pesanan &amp; Komplain</a>.
                 </div>
@@ -277,7 +277,7 @@ $kena_peringatan_sla = ($unanswered_complaints >= $batas_peringatan_jumlah || $m
                 </article>
                 <article class="dashboard-stat">
                     <span class="dashboard-stat-label">Unit Instalasi</span>
-                    <strong><?= number_format((int) $stats['installations']); ?><?= $paket_kebun === 'gratis' ? ' / 2' : ''; ?></strong>
+                    <strong><?= number_format((int) $stats['installations']); ?><?= $paket_kebun === 'gratis' ? ' / ' . (int) BATAS_INSTALASI_GRATIS : ''; ?></strong>
                     <span class="dashboard-stat-note"><?= $paket_kebun === 'pro' ? 'Unlimited (Paket Pro)' : 'Kuota paket Gratis'; ?></span>
                 </article>
                 <article class="dashboard-stat">

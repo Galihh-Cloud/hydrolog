@@ -154,7 +154,7 @@ $result_monitoring = mysqli_query(
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-    <h1>Monitoring Nutrisi &amp; Lingkungan Harian</h1>
+    <h1 data-eyebrow="Pantauan Nutrisi Harian">Monitoring Nutrisi &amp; Lingkungan Harian</h1>
     <p>Catat kondisi air dan pastikan parameter nutrisi tetap sesuai kebutuhan tanaman.</p>
 
     <?php if ($notice): ?>

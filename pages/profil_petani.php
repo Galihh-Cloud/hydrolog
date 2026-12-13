@@ -20,7 +20,7 @@ if (isset($_GET['pesan']) && $_GET['pesan'] === 'pengajuan_pro_terkirim') {
 $stmt_user = mysqli_prepare($conn, 'SELECT nama, username, nama_kebun, kontak, alamat_kebun, foto_profil, status_akun, paket_langganan, pro_berlaku_hingga FROM users WHERE id_user = ?');
 mysqli_stmt_bind_param($stmt_user, 'i', $id_user);
 mysqli_stmt_execute($stmt_user);
-$profil = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_user));
+$profil = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_user)) ?: [];
 mysqli_stmt_close($stmt_user);
 
 // PROSES PENGAJUAN UPGRADE PRO + UPLOAD GAMBAR BUKTI PEMBAYARAN
@@ -222,30 +222,30 @@ if ($is_aktif) {
         <?php endif; ?>
 
         <!-- KARTU PAKET FREEMIUM / LANGGANAN PRO PETANI -->
-        <article id="paket-pro" class="dashboard-panel" style="margin-bottom:20px; border-left:4px solid <?= $is_pro ? '#f59e0b' : '#1f6f43'; ?>;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:20px;">
-                <div style="flex:1; min-width:260px;">
+        <article id="paket-pro" class="dashboard-panel farmer-package <?= $is_pro ? 'is-pro' : 'is-free'; ?>">
+            <div class="farmer-package-grid">
+                <div class="farmer-package-info">
                     <span class="eyebrow"><?= $is_pro ? '★ PAKET AKTIF: MITRA PRO' : 'PAKET SAAT INI: GRATIS (STARTER)'; ?></span>
-                    <h2 style="margin:4px 0 8px 0;">
+                    <h2 class="farmer-package-title">
                         <?= $is_pro ? 'Terverifikasi Unggul (Pro)' : 'Paket Budidaya Dasar (Gratis)'; ?>
                     </h2>
                     <?php if ($is_pro): ?>
-                        <p style="margin:0 0 8px 0; color:#1f6f43; font-weight:600;">
+                        <p class="farmer-package-note is-active">
                             Masa aktif Pro berlaku hingga: <?= $pro_berlaku ? date('d/m/Y', strtotime($pro_berlaku)) : 'Aktif'; ?>
                         </p>
-                        <ul style="margin:0; padding-left:18px; color:#334155;">
+                        <ul class="farmer-benefit-list">
                             <li>Instalasi hidroponik <strong>tanpa batas</strong> (unlimited)</li>
                             <li>Ekspor <strong>Laporan Budidaya &amp; Penjualan Bulanan (PDF/Print)</strong></li>
                             <li>Badge <strong>★ Terverifikasi Unggul</strong> &amp; posisi teratas di katalog pelanggan</li>
                         </ul>
-                        <div style="margin-top:12px;">
-                            <a href="laporan_bulanan.php" class="form-submit" style="display:inline-block; text-decoration:none;">Buka &amp; Cetak Laporan Bulanan (PDF)</a>
+                        <div class="farmer-package-action">
+                            <a href="laporan_bulanan.php" class="form-submit">Buka &amp; Cetak Laporan Bulanan (PDF)</a>
                         </div>
                     <?php else: ?>
-                        <p style="margin:0 0 8px 0; color:#334155;">
+                        <p class="farmer-package-note">
                             Anda menggunakan paket gratis (maksimal <strong><?= $batas_gratis; ?> instalasi</strong>). Upgrade ke <strong>Paket Pro (Rp <?= number_format($harga_pro, 0, ',', '.'); ?> / bulan)</strong> untuk membuka:
                         </p>
-                        <ul style="margin:0; padding-left:18px; color:#334155;">
+                        <ul class="farmer-benefit-list">
                             <li>Instalasi hidroponik <strong>lebih dari <?= $batas_gratis; ?> unit (Unlimited)</strong></li>
                             <li>Ekspor otomatis <strong>Laporan Bulanan PDF</strong> (budidaya, panen, &amp; penjualan)</li>
                             <li>Label <strong>★ Terverifikasi Unggul</strong> dan prioritas urutan teratas di katalog pelanggan</li>
@@ -254,26 +254,26 @@ if ($is_aktif) {
                 </div>
 
                 <!-- FORMULIR PENGAJUAN / PERPANJANGAN PAKET PRO -->
-                <div style="flex:1; min-width:300px; max-width:430px; padding:16px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px;">
+                <div class="farmer-upgrade-panel">
                     <?php if ($pengajuan_pending): ?>
-                        <span class="table-status is-processing" style="margin-bottom:8px; display:inline-block;">⏳ Menunggu Konfirmasi Admin</span>
-                        <h3 style="margin:4px 0 6px 0; font-size:16px;">Pengajuan Upgrade Pro Sedang Diproses</h3>
-                        <p style="margin:0 0 8px 0; font-size:13px; color:#475569; line-height:1.5;">
+                        <span class="table-status is-processing">⏳ Menunggu Konfirmasi Admin</span>
+                        <h3 class="farmer-upgrade-title">Pengajuan Upgrade Pro Sedang Diproses</h3>
+                        <p class="farmer-upgrade-meta">
                             Durasi: <strong><?= (int) $pengajuan_pending['durasi_bulan']; ?> Bulan</strong> · Nominal: <strong>Rp <?= number_format((float) $pengajuan_pending['nominal'], 0, ',', '.'); ?></strong><br>
                             Metode: <?= htmlspecialchars((string) $pengajuan_pending['metode_pembayaran'], ENT_QUOTES, 'UTF-8'); ?> · Diajukan <?= date('d/m/Y H:i', strtotime($pengajuan_pending['dibuat_pada'])); ?>
                         </p>
                         <?php if (!empty($pengajuan_pending['bukti_pembayaran'])): ?>
-                            <a href="../assets/images/bukti_pro/<?= htmlspecialchars($pengajuan_pending['bukti_pembayaran'], ENT_QUOTES, 'UTF-8'); ?>" target="_blank" style="font-size:13px; font-weight:600; color:#1f6f43;">
-                                🖼️ Lihat Gambar Bukti Transfer
+                            <a class="farmer-proof-link" href="../assets/images/bukti_pro/<?= htmlspecialchars($pengajuan_pending['bukti_pembayaran'], ENT_QUOTES, 'UTF-8'); ?>" target="_blank">
+                                Lihat Gambar Bukti Transfer
                             </a>
                         <?php endif; ?>
                     <?php else: ?>
-                        <h3 style="margin:0 0 8px 0; font-size:16px; color:#1e293b;">
+                        <h3 class="farmer-upgrade-title">
                             <?= $is_pro ? 'Perpanjang Masa Aktif Pro' : 'Ajukan Upgrade ke Paket Pro'; ?>
                         </h3>
-                        <form method="post" enctype="multipart/form-data" style="display:grid; gap:10px;">
+                        <form method="post" enctype="multipart/form-data" class="farmer-upgrade-form">
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-                            <label style="font-size:13px;">Durasi Langganan
+                            <label class="farmer-field">Durasi Langganan
                                 <select name="durasi_bulan" required>
                                     <option value="1">1 Bulan — Rp <?= number_format($harga_pro * 1, 0, ',', '.'); ?></option>
                                     <option value="3">3 Bulan — Rp <?= number_format($harga_pro * 3, 0, ',', '.'); ?></option>
@@ -281,7 +281,7 @@ if ($is_aktif) {
                                     <option value="12">12 Bulan — Rp <?= number_format($harga_pro * 12, 0, ',', '.'); ?></option>
                                 </select>
                             </label>
-                            <label style="font-size:13px;">Metode Pembayaran
+                            <label class="farmer-field">Metode Pembayaran
                                 <select name="metode_pembayaran" required>
                                     <option value="">-- Pilih Metode --</option>
                                     <option value="Transfer Bank (BCA / BRI / BSI)">Transfer Bank (BCA / BRI / BSI)</option>
@@ -289,13 +289,13 @@ if ($is_aktif) {
                                     <option value="E-Wallet (DANA / GoPay / ShopeePay)">E-Wallet (DANA / GoPay / ShopeePay)</option>
                                 </select>
                             </label>
-                            <label style="font-size:13px;">Upload Gambar Bukti Transfer (JPG/PNG/WEBP, maks 2MB)
+                            <label class="farmer-field">Upload Bukti Transfer (JPG/PNG/WEBP, maks 2MB)
                                 <input type="file" name="bukti_pembayaran" accept="image/png,image/jpeg,image/webp" required>
                             </label>
-                            <label style="font-size:13px;">Catatan Tambahan (Opsional)
+                            <label class="farmer-field">Catatan Tambahan (Opsional)
                                 <input type="text" name="catatan" maxlength="255" placeholder="Contoh: Transfer a.n. Tirta">
                             </label>
-                            <button type="submit" name="ajukan_pro" value="1" class="form-submit" style="background:#b45309;">
+                            <button type="submit" name="ajukan_pro" value="1" class="form-submit farmer-submit">
                                 <?= $is_pro ? 'Ajukan Perpanjangan Pro' : 'Kirim Pengajuan Upgrade Pro'; ?>
                             </button>
                         </form>
@@ -304,8 +304,8 @@ if ($is_aktif) {
             </div>
 
             <?php if (!empty($riwayat_rows)): ?>
-                <div style="margin-top:16px; padding-top:14px; border-top:1px solid #e2e8f0;">
-                    <strong style="font-size:13px; color:#334155; display:block; margin-bottom:8px;">Riwayat Pengajuan Paket Pro</strong>
+                <div class="farmer-history">
+                    <strong class="farmer-history-title">Riwayat Pengajuan Paket Pro</strong>
                     <div class="data-table-wrap">
                         <table class="data-table data-table-compact">
                             <thead>
@@ -342,48 +342,46 @@ if ($is_aktif) {
             <?php endif; ?>
         </article>
 
-        <form method="post" enctype="multipart/form-data" class="dashboard-panel customer-profile-form">
+        <form method="post" enctype="multipart/form-data" class="dashboard-panel farmer-profile-form">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
-            
-            <div style="grid-column: 1 / -1; display:flex; align-items:center; gap:18px; padding-bottom:16px; border-bottom:1px solid #e5ece8; margin-bottom:8px;">
+
+            <div class="farmer-profile-head">
                 <?php if (!empty($profil['foto_profil'])): ?>
-                    <img src="../assets/images/profil/<?= htmlspecialchars($profil['foto_profil'], ENT_QUOTES, 'UTF-8'); ?>" alt="Foto Kebun" style="width:76px; height:76px; border-radius:50%; object-fit:cover; border:3px solid #1f6f43;">
+                    <img class="farmer-avatar" src="../assets/images/profil/<?= htmlspecialchars($profil['foto_profil'], ENT_QUOTES, 'UTF-8'); ?>" alt="Foto Kebun">
                 <?php else: ?>
-                    <div style="width:76px; height:76px; border-radius:50%; background:#1f6f43; color:#fff; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:700; flex-shrink:0;">
-                        <?= htmlspecialchars($inisial, ENT_QUOTES, 'UTF-8'); ?>
-                    </div>
+                    <div class="farmer-avatar farmer-avatar-initial"><?= htmlspecialchars($inisial, ENT_QUOTES, 'UTF-8'); ?></div>
                 <?php endif; ?>
-                <div>
-                    <h2 style="margin:0 0 4px 0;">
+                <div class="farmer-profile-identity">
+                    <h2 class="farmer-profile-name">
                         <?= htmlspecialchars($profil['nama_kebun'] ?: $profil['nama'], ENT_QUOTES, 'UTF-8'); ?>
                         <?php if ($is_pro): ?>
-                            <span style="display:inline-block; margin-left:6px; padding:2px 10px; font-size:12px; border-radius:999px; background:#fef3c7; color:#92400e; border:1px solid #f59e0b;">★ Terverifikasi Unggul</span>
+                            <span class="farmer-pro-badge">★ Terverifikasi Unggul</span>
                         <?php endif; ?>
                     </h2>
-                    <p style="margin:0 0 6px 0; color:#5a6b61;">@<?= htmlspecialchars($profil['username'], ENT_QUOTES, 'UTF-8'); ?></p>
+                    <p class="farmer-profile-username">@<?= htmlspecialchars($profil['username'], ENT_QUOTES, 'UTF-8'); ?></p>
                     <span class="table-status <?= htmlspecialchars($badge_class, ENT_QUOTES, 'UTF-8'); ?>">
                         <?= htmlspecialchars($badge_label, ENT_QUOTES, 'UTF-8'); ?>
                     </span>
                 </div>
             </div>
 
-            <label>Foto Profil / Logo Kebun (Opsional, maks 2MB)
+            <label class="farmer-field">Foto Profil / Logo Kebun (Opsional, maks 2MB)
                 <input type="file" name="foto_profil" accept="image/png,image/jpeg,image/webp">
             </label>
-            <label>Nama Lengkap Petani
+            <label class="farmer-field">Nama Lengkap Petani
                 <input type="text" name="nama" maxlength="100" required value="<?= htmlspecialchars($profil['nama'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
             </label>
-            <label>Nama Kebun
+            <label class="farmer-field">Nama Kebun
                 <input type="text" name="nama_kebun" maxlength="150" required placeholder="Contoh: Kebun Hidroponik Bandung Asri" value="<?= htmlspecialchars($profil['nama_kebun'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
             </label>
-            <label>Nomor Kontak / WhatsApp
+            <label class="farmer-field">Nomor Kontak / WhatsApp
                 <input type="text" name="kontak" maxlength="50" required placeholder="Contoh: 081234567890" value="<?= htmlspecialchars($profil['kontak'] ?? '', ENT_QUOTES, 'UTF-8'); ?>">
             </label>
-            <label class="customer-profile-address">Alamat Lokasi Kebun
+            <label class="farmer-field farmer-field-wide">Alamat Lokasi Kebun
                 <textarea name="alamat_kebun" rows="3" required placeholder="Alamat kebun produksi"><?= htmlspecialchars($profil['alamat_kebun'] ?? '', ENT_QUOTES, 'UTF-8'); ?></textarea>
             </label>
 
-            <button class="form-submit" type="submit" name="simpan_profil" value="1">Simpan Profil</button>
+            <button class="form-submit farmer-submit" type="submit" name="simpan_profil" value="1">Simpan Profil</button>
         </form>
     </main>
 </body>

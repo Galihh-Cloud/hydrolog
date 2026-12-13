@@ -50,17 +50,18 @@ CREATE TABLE `bahan` (
   `kategori` varchar(50) NOT NULL,
   `satuan` varchar(20) NOT NULL,
   `stok` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `harga_satuan` decimal(12,2) NOT NULL
+  `harga_satuan` decimal(12,2) NOT NULL,
+  `id_user` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
 -- Dumping data for table `bahan`
 --
 
-INSERT INTO `bahan` (`id_bahan`, `nama_bahan`, `kategori`, `satuan`, `stok`, `harga_satuan`) VALUES
-(1, 'Benih Selada Grand Rapids', 'Benih', 'bungkus', '10.00', '25000.00'),
-(2, 'Nutrisi AB Mix Sayur Daun', 'Nutrisi', 'liter', '20.00', '35000.00'),
-(3, 'Rockwool Cultilene', 'Media Tanam', 'slab', '15.00', '65000.00');
+INSERT INTO `bahan` (`id_bahan`, `nama_bahan`, `kategori`, `satuan`, `stok`, `harga_satuan`, `id_user`) VALUES
+(1, 'Benih Selada Grand Rapids', 'Benih', 'bungkus', '10.00', '25000.00', 2),
+(2, 'Nutrisi AB Mix Sayur Daun', 'Nutrisi', 'liter', '20.00', '35000.00', 2),
+(3, 'Rockwool Cultilene', 'Media Tanam', 'slab', '15.00', '65000.00', 2);
 
 -- --------------------------------------------------------
 
@@ -426,16 +427,17 @@ INSERT INTO `serangan_hama` (`id_batch`, `id_hama`, `tanggal`, `tingkat_serangan
 CREATE TABLE `sistem_hidroponik` (
   `id_sistem` int NOT NULL,
   `nama_sistem` varchar(100) NOT NULL,
-  `deskripsi` text
+  `deskripsi` text,
+  `id_user` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
 -- Dumping data for table `sistem_hidroponik`
 --
 
-INSERT INTO `sistem_hidroponik` (`id_sistem`, `nama_sistem`, `deskripsi`) VALUES
-(1, 'NFT', 'Nutrient Film Technique dengan aliran air tipis terus-menerus'),
-(2, 'DWC', 'Deep Water Culture sistem rakit apung');
+INSERT INTO `sistem_hidroponik` (`id_sistem`, `nama_sistem`, `deskripsi`, `id_user`) VALUES
+(1, 'NFT', 'Nutrient Film Technique dengan aliran air tipis terus-menerus', 2),
+(2, 'DWC', 'Deep Water Culture sistem rakit apung', 2);
 
 -- --------------------------------------------------------
 
@@ -480,7 +482,7 @@ CREATE TABLE `users` (
   `kontak` varchar(50) DEFAULT NULL,
   `alamat_kebun` text,
   `foto_profil` varchar(255) DEFAULT NULL,
-  `status_akun` enum('pending_mitra','mitra_aktif','beku_jualan') NOT NULL DEFAULT 'pending_mitra',
+  `status_akun` enum('pending_mitra','mitra_aktif','beku_jualan') NOT NULL DEFAULT 'mitra_aktif',
   `paket_langganan` enum('gratis','pro') NOT NULL DEFAULT 'gratis',
   `pro_berlaku_hingga` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -490,10 +492,10 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id_user`, `nama`, `username`, `password`, `role`, `nama_kebun`, `kontak`, `alamat_kebun`, `foto_profil`, `status_akun`) VALUES
-(1, 'Admin HydroLog', 'admin', 'admin123', 'admin', NULL, NULL, NULL, NULL, 'mitra_aktif'),
-(2, 'Petani Budi', 'petani', 'petani123', 'petani', 'Kebun Budi', NULL, NULL, NULL, 'mitra_aktif'),
-(3, 'Resto Sehat Bandung', 'pelanggan', 'pelanggan123', 'pelanggan', NULL, NULL, NULL, NULL, 'pending_mitra'),
-(4, 'Amelia Ananda Tirtaputri', 'ameliaatirta_', '$2y$12$8Gs0VgRRCcaElwStqroi2.0iCWLwzjUhJNDD.WfLBdY.5q5GXaajK', 'pelanggan', NULL, NULL, NULL, NULL, 'pending_mitra'),
+(1, 'Admin HydroLog', 'admin', '$2y$10$FdGU/.sYTk1FHrToazzvZ.3GZaQuvdxN4a/tab5EqM/forTiBv0iu', 'admin', NULL, NULL, NULL, NULL, 'mitra_aktif'),
+(2, 'Petani Budi', 'petani', '$2y$10$.lb.C.Jzt/6pWRZhYbxbP.e3spa5zEZz94ipf0c9YbD2EQPvqmSHO', 'petani', 'Kebun Budi', NULL, NULL, NULL, 'mitra_aktif'),
+(3, 'Resto Sehat Bandung', 'pelanggan', '$2y$10$moaAOEbmaIxUsdib/QZsTusH751kMLluAMS6adC8K//mXrDijVBka', 'pelanggan', NULL, NULL, NULL, NULL, 'mitra_aktif'),
+(4, 'Amelia Ananda Tirtaputri', 'ameliaatirta_', '$2y$12$8Gs0VgRRCcaElwStqroi2.0iCWLwzjUhJNDD.WfLBdY.5q5GXaajK', 'pelanggan', NULL, NULL, NULL, NULL, 'mitra_aktif'),
 (5, 'Salma Nabila', 'salmahidroponik', '$2y$12$Xcs.Kev5Mb62XhPayrt6led4QIo1q7u7CxbtQNRtLlRAifV60aKZC', 'petani', NULL, NULL, NULL, NULL, 'pending_mitra');
 
 --
@@ -510,7 +512,8 @@ ALTER TABLE `admin`
 -- Indexes for table `bahan`
 --
 ALTER TABLE `bahan`
-  ADD PRIMARY KEY (`id_bahan`);
+  ADD PRIMARY KEY (`id_bahan`),
+  ADD KEY `id_user` (`id_user`);
 
 --
 -- Indexes for table `batch_tanam`
@@ -626,7 +629,8 @@ ALTER TABLE `serangan_hama`
 -- Indexes for table `sistem_hidroponik`
 --
 ALTER TABLE `sistem_hidroponik`
-  ADD PRIMARY KEY (`id_sistem`);
+  ADD PRIMARY KEY (`id_sistem`),
+  ADD KEY `id_user` (`id_user`);
 
 --
 -- Indexes for table `tanaman`

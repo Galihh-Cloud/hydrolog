@@ -11,7 +11,7 @@ $harga_pro_bulanan = defined('HARGA_PAKET_PRO_BULANAN') ? (int) HARGA_PAKET_PRO_
 $stmt_u = mysqli_prepare($conn, 'SELECT nama, nama_kebun, alamat_kebun, kontak, paket_langganan, pro_berlaku_hingga FROM users WHERE id_user = ?');
 mysqli_stmt_bind_param($stmt_u, 'i', $id_user);
 mysqli_stmt_execute($stmt_u);
-$user_data = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_u));
+$user_data = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_u)) ?: [];
 mysqli_stmt_close($stmt_u);
 
 $is_pro = (($user_data['paket_langganan'] ?? 'gratis') === 'pro'
