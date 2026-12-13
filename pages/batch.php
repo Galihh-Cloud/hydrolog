@@ -214,7 +214,7 @@ $result_batch     = mysqli_query(
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-    <h1>Manajemen Batch Tanam</h1>
+    <h1 data-eyebrow="Siklus Tanam &amp; Traceability">Manajemen Batch Tanam</h1>
     <p>Kelola siklus tanam, kapasitas instalasi, dan estimasi panen kebun.</p>
 
     <?php if ($notice): ?>

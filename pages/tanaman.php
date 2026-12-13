@@ -28,9 +28,22 @@ function upload_gambar_tanaman(array $file, ?string $gambar_lama = null): array
         'image/png'  => 'png',
         'image/webp' => 'webp',
     ];
-    $finfo = finfo_open(FILEINFO_MIME_TYPE);
-    $mime = finfo_file($finfo, $file['tmp_name']);
-    finfo_close($finfo);
+    if (function_exists('finfo_open')) {
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        $mime = finfo_file($finfo, $file['tmp_name']);
+        finfo_close($finfo);
+    } elseif (function_exists('mime_content_type')) {
+        $mime = mime_content_type($file['tmp_name']);
+    } else {
+        $extension = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
+        $extension_mimes = [
+            'jpg'  => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png'  => 'image/png',
+            'webp' => 'image/webp',
+        ];
+        $mime = $extension_mimes[$extension] ?? '';
+    }
 
     if (!isset($allowed_mimes[$mime])) {
         return ['ok' => false, 'error' => 'Format gambar harus JPG, PNG, atau WEBP.'];
@@ -196,7 +209,7 @@ if ($is_admin) {
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-    <h1><?= $is_admin ? 'Pemantauan Tanaman Mitra' : 'Data Tanaman Kebun'; ?></h1>
+    <h1 data-eyebrow="<?= $is_admin ? 'Data Tanaman Mitra' : 'Varietas Tanaman Kebun'; ?>"><?= $is_admin ? 'Pemantauan Tanaman Mitra' : 'Data Tanaman Kebun'; ?></h1>
     <p><?= $is_admin
         ? 'Pantau varietas tanaman beserta standar nutrisi yang dibudidayakan oleh masing-masing kebun mitra.'
         : 'Atur jenis tanaman, foto katalog, dan parameter pertumbuhan hidroponik di kebun Anda.'; ?></p>

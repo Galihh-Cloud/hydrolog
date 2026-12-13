@@ -101,7 +101,7 @@ if (!$systems) {
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-        <h1><?= $is_admin ? 'Pemantauan Sistem Hidroponik Mitra' : 'Sistem hidroponik kebun'; ?></h1>
+        <h1 data-eyebrow="<?= $is_admin ? 'Sistem Hidroponik Mitra' : 'Sistem Hidroponik Kebun'; ?>"><?= $is_admin ? 'Pemantauan Sistem Hidroponik Mitra' : 'Sistem hidroponik kebun'; ?></h1>
         <p><?= $is_admin
             ? 'Pantau metode/sistem hidroponik (NFT, DFT, Wick, dll.) yang digunakan oleh masing-masing kebun mitra.'
             : 'Kelola jenis sistem yang dapat dipilih saat membuat instalasi kebun Anda.'; ?></p>

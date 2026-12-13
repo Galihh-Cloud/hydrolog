@@ -26,7 +26,7 @@ if (!$is_admin) {
     mysqli_stmt_close($stmt_st);
 }
 
-$status_options = ['Diproses', 'Dikemas', 'Dikirim', 'Selesai', 'Dibatalkan'];
+$status_options = ['Diproses', 'Dikemas', 'Dikirim', 'Diterima', 'Selesai', 'Dibatalkan'];
 $komplain_status_options = ['Menunggu Tanggapan', 'Diproses', 'Selesai'];
 $error = '';
 $notice = '';
@@ -442,9 +442,9 @@ if ($unanswered_count >= $batas_beku_jumlah || $max_overdue_days >= $batas_beku_
                                     <p><?= date('d/m/Y H:i', strtotime($order['tanggal'])); ?> · <?= number_format((float) $order['total_berat'], 2, ',', '.'); ?> kg · Kebun: <strong><?= htmlspecialchars($order['kebun_asal'], ENT_QUOTES, 'UTF-8'); ?></strong></p>
                                     <p><strong>Kontak &amp; Alamat Pembeli:</strong> <?= htmlspecialchars($order['kontak'] ?: '-', ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($order['alamat'] ?: 'Alamat belum diisi', ENT_QUOTES, 'UTF-8'); ?></p>
                                 </div>
-                                <div style="text-align:right;">
+                                <div class="admin-order-total-wrap">
                                     <strong class="customer-order-total">Rp <?= number_format($subtotal_produk, 0, ',', '.'); ?></strong>
-                                    <div style="font-size:12px; color:#5a6b61; margin-top:4px;">
+                                    <div class="admin-order-total-note">
                                         <?php if ($is_admin): ?>
                                             Fee Platform: <strong>Rp <?= number_format($komisi + $biaya_layanan, 0, ',', '.'); ?></strong> (Komisi 5% + Layanan)
                                         <?php else: ?>

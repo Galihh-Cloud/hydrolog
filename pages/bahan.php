@@ -181,7 +181,7 @@ if (!$items) {
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-        <h1><?= $is_admin ? 'Pemantauan Inventaris Bahan Mitra' : 'Inventaris bahan kebun'; ?></h1>
+        <h1 data-eyebrow="<?= $is_admin ? 'Pemantauan Inventaris Mitra' : 'Inventaris Kebun'; ?>"><?= $is_admin ? 'Pemantauan Inventaris Bahan Mitra' : 'Inventaris bahan kebun'; ?></h1>
         <p><?= $is_admin
             ? 'Pantau ketersediaan benih, nutrisi, dan media tanam yang digunakan oleh masing-masing kebun mitra.'
             : 'Kelola stok benih, nutrisi, media tanam, dan bahan operasional kebun Anda.'; ?></p>

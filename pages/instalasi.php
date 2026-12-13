@@ -179,19 +179,19 @@ $kuota_penuh = (!$is_admin && $paket_petani === 'gratis' && $jumlah_instalasi_pe
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-    <h1>Data Master Instalasi Hidroponik</h1>
+    <h1 data-eyebrow="Master Instalasi Kebun">Data Master Instalasi Hidroponik</h1>
     <p>Kelola lokasi, kapasitas tanam, dan sistem hidroponik yang digunakan.</p>
 
     <?php if (!$is_admin): ?>
-        <div class="dashboard-panel" style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div class="dashboard-panel farmer-quota-bar">
             <div>
                 <strong>Kuota Instalasi Paket <?= $paket_petani === 'pro' ? 'Pro (Tanpa Batas)' : 'Gratis'; ?>:</strong>
                 <span><?= $jumlah_instalasi_petani; ?><?= $paket_petani === 'gratis' ? " / $batas_gratis instalasi terpakai" : ' instalasi aktif'; ?></span>
             </div>
             <?php if ($paket_petani === 'gratis'): ?>
-                <a href="profil_petani.php#paket-pro" class="form-submit" style="text-decoration:none;">Upgrade Pro (Unlimited + Laporan PDF)</a>
+                <a href="profil_petani.php#paket-pro" class="form-submit">Upgrade Pro (Unlimited + Laporan PDF)</a>
             <?php else: ?>
-                <a href="laporan_bulanan.php" class="form-submit" style="text-decoration:none;">Cetak Laporan Bulanan (PDF)</a>
+                <a href="laporan_bulanan.php" class="form-submit">Cetak Laporan Bulanan (PDF)</a>
             <?php endif; ?>
         </div>
     <?php endif; ?>

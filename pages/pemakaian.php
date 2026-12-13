@@ -176,7 +176,7 @@ if ($is_admin) {
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-        <h1><?= $is_admin ? 'Pemantauan Pemakaian Bahan Mitra' : 'Pemakaian bahan kebun'; ?></h1>
+        <h1 data-eyebrow="<?= $is_admin ? 'Pemakaian Bahan Mitra' : 'Catatan Pemakaian Kebun'; ?>"><?= $is_admin ? 'Pemantauan Pemakaian Bahan Mitra' : 'Pemakaian bahan kebun'; ?></h1>
         <p><?= $is_admin
             ? 'Pantau riwayat penggunaan nutrisi, benih, dan media tanam pada setiap batch budidaya kebun mitra.'
             : 'Catat bahan yang digunakan per batch; stok inventaris kebun Anda akan berkurang otomatis.'; ?></p>

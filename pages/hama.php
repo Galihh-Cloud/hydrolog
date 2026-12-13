@@ -204,7 +204,7 @@ if (!$pests || !$batches || !$attacks) {
         <?php render_app_navigation(basename($_SERVER['PHP_SELF'])); ?>
     </header>
     <main class="page-content">
-        <h1>Hama &amp; penyakit</h1>
+        <h1 data-eyebrow="Hama &amp; Penyakit Tanaman">Hama &amp; penyakit</h1>
         <p>Kelola referensi gangguan tanaman dan catat serangannya per batch.</p>
         <?php if ($error): ?><p class="form-message is-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
         <?php if ($notice): ?><p class="form-message is-success" role="status"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
