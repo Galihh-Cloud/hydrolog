@@ -59,7 +59,7 @@ function pelanggan_fetch_orders(mysqli $conn, int $id_user, float $biaya_admin_k
 {
     $query = "SELECT penjualan.id_penjualan, penjualan.tanggal, penjualan.status_pesanan,
                      penjualan.kurir_pengiriman, penjualan.nomor_resi, penjualan.catatan_pengiriman,
-                     penjualan.biaya_layanan, penjualan.diperbarui_pada, detail_penjualan.berat_kg, detail_penjualan.harga_per_kg,
+                     penjualan.biaya_layanan, penjualan.status_pembayaran, penjualan.diperbarui_pada, detail_penjualan.berat_kg, detail_penjualan.harga_per_kg,
                      panen.tgl_panen, panen.grade, batch_tanam.id_batch, tanaman.nama_tanaman,
                      COALESCE(users.nama_kebun, users.nama, 'Kebun') AS nama_kebun
               FROM pelanggan
@@ -85,6 +85,7 @@ function pelanggan_fetch_orders(mysqli $conn, int $id_user, float $biaya_admin_k
             $orders[$id_penjualan] = [
                 'tanggal' => $row['tanggal'],
                 'status' => $row['status_pesanan'],
+                'status_pembayaran' => $row['status_pembayaran'] ?? 'Belum Dibayar',
                 'kurir' => $row['kurir_pengiriman'],
                 'resi' => $row['nomor_resi'],
                 'catatan' => $row['catatan_pengiriman'],

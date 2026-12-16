@@ -17,6 +17,8 @@ if (isset($_GET['pesan']) && $_GET['pesan'] === 'berhasil_tambah') {
     $notice = 'Catatan panen dan harga jual berhasil disimpan.';
 } elseif (isset($_GET['pesan']) && $_GET['pesan'] === 'berhasil_hapus') {
     $notice = 'Catatan panen berhasil dihapus.';
+} elseif (isset($_GET['pesan']) && $_GET['pesan'] === 'berhasil_update') {
+    $notice = 'Catatan panen berhasil diperbarui.';
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -87,6 +89,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Panen belum berhasil disimpan. Periksa kembali data dan coba lagi.';
             }
         }
+    } elseif (isset($_POST['update_panen'])) {
+        // Edit panen HANYA untuk harga_per_kg: berlaku ke depan untuk pesanan baru.
+        // Transaksi lama tetap memakai snapshot harga di detail_penjualan saat itu.
+        // Tanggal, berat, grade, dan batch tidak pernah diubah oleh handler ini.
+        $id_panen = isset($_POST['id_panen']) ? (int) $_POST['id_panen'] : 0;
+        $harga_per_kg = isset($_POST['harga_per_kg']) ? (float) $_POST['harga_per_kg'] : 0;
+
+        if ($id_panen < 1 || $harga_per_kg < 100) {
+            $error = 'Harga tidak valid: harga jual per kg minimal Rp100.';
+        } elseif ($is_admin) {
+            $update_statement = mysqli_prepare($conn, "UPDATE panen SET harga_per_kg = ?, diperbarui_pada = NOW() WHERE id_panen = ?");
+            mysqli_stmt_bind_param($update_statement, 'di', $harga_per_kg, $id_panen);
+            if (mysqli_stmt_execute($update_statement)) {
+                mysqli_stmt_close($update_statement);
+                header('Location: panen.php?pesan=berhasil_update');
+                exit;
+            }
+            $error = 'Gagal memperbarui harga panen: ' . htmlspecialchars(mysqli_error($conn), ENT_QUOTES, 'UTF-8');
+            mysqli_stmt_close($update_statement);
+        } else {
+            $update_statement = mysqli_prepare($conn, "UPDATE panen p JOIN batch_tanam b ON b.id_batch = p.id_batch JOIN instalasi i ON i.id_instalasi = b.id_instalasi SET p.harga_per_kg = ?, p.diperbarui_pada = NOW() WHERE p.id_panen = ? AND i.id_user = ?");
+            mysqli_stmt_bind_param($update_statement, 'dii', $harga_per_kg, $id_panen, $id_user_login);
+            if (mysqli_stmt_execute($update_statement)) {
+                mysqli_stmt_close($update_statement);
+                header('Location: panen.php?pesan=berhasil_update');
+                exit;
+            }
+            $error = 'Panen tidak ditemukan atau bukan milik kebun Anda.';
+            mysqli_stmt_close($update_statement);
+        }
     } elseif (isset($_POST['hapus_panen'])) {
         $id_panen = isset($_POST['id_panen']) ? (int) $_POST['id_panen'] : 0;
         if ($id_panen < 1) {
@@ -156,6 +188,21 @@ $harvests = mysqli_query(
 if (!$batches || !$harvests) {
     die('Gagal memuat data panen: ' . htmlspecialchars(mysqli_error($conn), ENT_QUOTES, 'UTF-8'));
 }
+
+$data_edit = null;
+if (isset($_GET['edit'])) {
+    $id_edit = (int) $_GET['edit'];
+    if ($is_admin) {
+        $stmt_edit = mysqli_prepare($conn, 'SELECT * FROM panen WHERE id_panen = ?');
+        mysqli_stmt_bind_param($stmt_edit, 'i', $id_edit);
+    } else {
+        $stmt_edit = mysqli_prepare($conn, 'SELECT p.* FROM panen p JOIN batch_tanam b ON b.id_batch = p.id_batch JOIN instalasi i ON i.id_instalasi = b.id_instalasi WHERE p.id_panen = ? AND i.id_user = ?');
+        mysqli_stmt_bind_param($stmt_edit, 'ii', $id_edit, $id_user_login);
+    }
+    mysqli_stmt_execute($stmt_edit);
+    $data_edit = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt_edit));
+    mysqli_stmt_close($stmt_edit);
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -182,28 +229,42 @@ if (!$batches || !$harvests) {
         <?php if ($error): ?><p class="form-message is-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
         <?php if ($notice): ?><p class="form-message is-success" role="status"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8'); ?></p><?php endif; ?>
 
-        <h3>Catat hasil panen</h3>
+        <h3><?= $data_edit ? 'Edit panen #' . (int) $data_edit['id_panen'] : 'Catat hasil panen'; ?></h3>
         <form method="post">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+            <?php if ($data_edit): ?>
+                <input type="hidden" name="id_panen" value="<?= (int) $data_edit['id_panen']; ?>">
+                <input type="hidden" name="id_batch" value="<?= (int) $data_edit['id_batch']; ?>">
+            <?php endif; ?>
+            <?php if ($data_edit): ?>
+                <p style="margin:0 0 12px; color:#52635c;">Mode edit ini hanya mengubah <strong>harga per kilogram</strong> untuk pesanan berikutnya. Transaksi yang sudah terjadi tetap memakai harga saat itu.<?php if (!empty($data_edit['diperbarui_pada'])): ?> Terakhir diubah: <?= htmlspecialchars(date('d/m/Y H:i', strtotime($data_edit['diperbarui_pada'])), ENT_QUOTES, 'UTF-8'); ?>.<?php endif; ?></p>
+            <?php endif; ?>
             <label>Batch dan tanaman:</label><br>
-            <select name="id_batch" required>
+            <select name="id_batch" required <?= $data_edit ? 'disabled' : ''; ?>>
                 <option value="">Pilih batch</option>
                 <?php while ($batch = mysqli_fetch_assoc($batches)): ?>
-                    <option value="<?= (int) $batch['id_batch']; ?>">Batch #<?= (int) $batch['id_batch']; ?> · <?= htmlspecialchars($batch['nama_tanaman'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($batch['nama_instalasi'], ENT_QUOTES, 'UTF-8'); ?></option>
+                    <option value="<?= (int) $batch['id_batch']; ?>" <?= ($data_edit && (int) $data_edit['id_batch'] === (int) $batch['id_batch']) ? 'selected' : ''; ?>>Batch #<?= (int) $batch['id_batch']; ?> · <?= htmlspecialchars($batch['nama_tanaman'], ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars($batch['nama_instalasi'], ENT_QUOTES, 'UTF-8'); ?></option>
                 <?php endwhile; ?>
-            </select><br><br>
+            </select>
+            <?php if ($data_edit): ?><small style="display:block; margin-top:6px; color:#64748b;">Batch asal lot ini tidak dapat diubah saat edit.</small><?php endif; ?>
+            <br><br>
             <label>Tanggal panen:</label><br>
-            <input type="date" name="tgl_panen" value="<?= date('Y-m-d'); ?>" required><br><br>
+            <input type="date" name="tgl_panen" value="<?= $data_edit ? htmlspecialchars((string) $data_edit['tgl_panen'], ENT_QUOTES, 'UTF-8') : date('Y-m-d'); ?>" required <?= $data_edit ? 'disabled' : ''; ?>><br><br>
             <label>Berat panen (kg):</label><br>
-            <input type="number" name="berat_kg" min="0.01" step="0.01" required><br><br>
+            <input type="number" name="berat_kg" min="0.01" step="0.01" value="<?= $data_edit ? htmlspecialchars((string) $data_edit['berat_kg'], ENT_QUOTES, 'UTF-8') : ''; ?>" required <?= $data_edit ? 'disabled' : ''; ?>><br><br>
             <label>Harga dasar petani per kg (Rp):</label><br>
-            <input type="number" id="inputHargaDasar" name="harga_per_kg" min="100" step="100" required placeholder="Contoh: 18000"><br>
+            <input type="number" id="inputHargaDasar" name="harga_per_kg" min="100" step="100" value="<?= $data_edit ? htmlspecialchars((string) $data_edit['harga_per_kg'], ENT_QUOTES, 'UTF-8') : ''; ?>" required placeholder="Contoh: 18000"><br>
             <small id="previewHargaKatalog" style="display:block; margin-top:6px; color:#1f6f43; font-weight:600;">
                 Harga tampil di katalog pelanggan: Rp <?= number_format($biaya_admin_kg, 0, ',', '.'); ?> / kg (sudah termasuk biaya layanan platform Rp <?= number_format($biaya_admin_kg, 0, ',', '.'); ?>/kg)
             </small><br>
             <label>Grade (opsional):</label><br>
-            <input type="text" name="grade" maxlength="20" placeholder="Contoh: Grade A"><br><br>
-            <button type="submit" name="tambah_panen" value="1">Simpan panen</button>
+            <input type="text" name="grade" maxlength="20" value="<?= $data_edit ? htmlspecialchars((string) ($data_edit['grade'] ?? ''), ENT_QUOTES, 'UTF-8') : ''; ?>" placeholder="Contoh: Grade A" <?= $data_edit ? 'disabled' : ''; ?>><br><br>
+            <?php if ($data_edit): ?>
+                <button type="submit" name="update_panen" value="1">Simpan Perubahan</button>
+                <a href="panen.php">Batal</a>
+            <?php else: ?>
+                <button type="submit" name="tambah_panen" value="1">Simpan panen</button>
+            <?php endif; ?>
         </form>
 
         <h3>Riwayat panen</h3>
@@ -229,6 +290,7 @@ if (!$batches || !$harvests) {
                                 <td><strong>Rp <?= number_format($harga_katalog, 0, ',', '.'); ?></strong> <small style="color:#64748b;">(+Rp <?= number_format($biaya_admin_kg, 0, ',', '.'); ?>)</small></td>
                                 <td><?= htmlspecialchars($harvest['grade'] ?: '—', ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td>
+                                    <a href="panen.php?edit=<?= (int) $harvest['id_panen']; ?>">Edit</a>
                                     <form method="post" class="inline-action-form" onsubmit="return confirm('Hapus catatan panen ini?');">
                                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                                         <input type="hidden" name="id_panen" value="<?= (int) $harvest['id_panen']; ?>">

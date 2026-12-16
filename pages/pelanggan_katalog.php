@@ -14,82 +14,6 @@ $id_pelanggan = (int) $profile['id_pelanggan'];
 
 $order_error = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['buat_pesanan_mandiri'])) {
-    $token = isset($_POST['csrf_token']) ? (string) $_POST['csrf_token'] : '';
-    $id_panen = isset($_POST['id_panen']) ? (int) $_POST['id_panen'] : 0;
-    $berat_kg = isset($_POST['berat_kg']) ? (float) $_POST['berat_kg'] : 0;
-
-    if (!hash_equals($_SESSION['csrf_token'], $token)) {
-        $order_error = 'Sesi formulir tidak valid. Muat ulang halaman lalu coba kembali.';
-    } elseif ($id_panen < 1 || $berat_kg <= 0) {
-        $order_error = 'Masukkan jumlah berat pembelian (kg) yang valid.';
-    } else {
-        try {
-            mysqli_begin_transaction($conn);
-
-            $lot_statement = mysqli_prepare(
-                $conn,
-                'SELECT p.berat_kg, p.harga_per_kg, u.status_akun, i.id_user AS id_penjual
-                 FROM panen p
-                 JOIN batch_tanam bt ON bt.id_batch = p.id_batch
-                 JOIN instalasi i ON i.id_instalasi = bt.id_instalasi
-                 LEFT JOIN users u ON u.id_user = i.id_user
-                 WHERE p.id_panen = ? FOR UPDATE'
-            );
-            mysqli_stmt_bind_param($lot_statement, 'i', $id_panen);
-            mysqli_stmt_execute($lot_statement);
-            $lot = mysqli_fetch_assoc(mysqli_stmt_get_result($lot_statement));
-            mysqli_stmt_close($lot_statement);
-
-            if (!$lot || (float) $lot['harga_per_kg'] <= 0) {
-                throw new DomainException('Produk tidak ditemukan atau harga belum tersedia.');
-            }
-            if (!empty($lot['status_akun']) && $lot['status_akun'] !== 'mitra_aktif') {
-                throw new DomainException('Produk dari kebun ini sedang tidak tersedia untuk dipesan.');
-            }
-
-            $sold_statement = mysqli_prepare($conn, 'SELECT COALESCE(SUM(berat_kg), 0) AS terjual FROM detail_penjualan WHERE id_panen = ?');
-            mysqli_stmt_bind_param($sold_statement, 'i', $id_panen);
-            mysqli_stmt_execute($sold_statement);
-            $sold = mysqli_fetch_assoc(mysqli_stmt_get_result($sold_statement)) ?: ['terjual' => 0];
-            mysqli_stmt_close($sold_statement);
-
-            $available = (float) $lot['berat_kg'] - (float) $sold['terjual'];
-            if ($berat_kg > $available + 0.00001) {
-                throw new DomainException('Jumlah pesanan melebihi sisa stok yang tersedia (' . number_format($available, 2, ',', '.') . ' kg).');
-            }
-
-            $harga_dasar_petani = (float) $lot['harga_per_kg'];
-            $subtotal_petani = $berat_kg * $harga_dasar_petani;
-            $biaya_layanan = round($berat_kg * $biaya_admin_kg, 2);
-            $komisi_platform = round($subtotal_petani * $persen_komisi, 2);
-
-            $id_penjual = isset($lot['id_penjual']) && $lot['id_penjual'] !== null ? (string) $lot['id_penjual'] : null;
-            $sale_statement = mysqli_prepare($conn, "INSERT INTO penjualan (tanggal, status_pesanan, biaya_layanan, komisi_platform, id_pelanggan, id_user) VALUES (NOW(), 'Diproses', ?, ?, ?, ?)");
-            mysqli_stmt_bind_param($sale_statement, 'ddis', $biaya_layanan, $komisi_platform, $id_pelanggan, $id_penjual);
-            mysqli_stmt_execute($sale_statement);
-            $id_penjualan_baru = (int) mysqli_insert_id($conn);
-            mysqli_stmt_close($sale_statement);
-
-            $detail_statement = mysqli_prepare($conn, 'INSERT INTO detail_penjualan (id_penjualan, id_panen, berat_kg, harga_per_kg) VALUES (?, ?, ?, ?)');
-            mysqli_stmt_bind_param($detail_statement, 'iidd', $id_penjualan_baru, $id_panen, $berat_kg, $harga_dasar_petani);
-            mysqli_stmt_execute($detail_statement);
-            mysqli_stmt_close($detail_statement);
-
-            mysqli_commit($conn);
-            header('Location: pelanggan_pesanan.php?pesan=berhasil_pesan');
-            exit;
-        } catch (DomainException $exception) {
-            mysqli_rollback($conn);
-            $order_error = $exception->getMessage();
-        } catch (Throwable $exception) {
-            mysqli_rollback($conn);
-            error_log('Gagal membuat pesanan pelanggan: ' . $exception->getMessage());
-            $order_error = 'Pesanan belum berhasil diproses. Silakan coba kembali.';
-        }
-    }
-}
-
 $catalog_query = "SELECT panen.id_panen, panen.tgl_panen, panen.grade, panen.berat_kg, panen.harga_per_kg,
                          tanaman.nama_tanaman, tanaman.gambar,
                          users.nama_kebun, users.nama AS nama_petani, users.paket_langganan,
@@ -101,9 +25,7 @@ $catalog_query = "SELECT panen.id_panen, panen.tgl_panen, panen.grade, panen.ber
                   JOIN instalasi ON instalasi.id_instalasi = batch_tanam.id_instalasi
                   LEFT JOIN users ON users.id_user = instalasi.id_user
                   LEFT JOIN (
-                      SELECT id_panen, SUM(berat_kg) AS berat_terjual
-                      FROM detail_penjualan
-                      GROUP BY id_panen
+                      SELECT d.id_panen, SUM(d.berat_kg) AS berat_terjual FROM detail_penjualan d JOIN penjualan pj ON pj.id_penjualan = d.id_penjualan WHERE pj.status_pesanan <> 'Dibatalkan' GROUP BY d.id_panen
                   ) AS sold ON sold.id_panen = panen.id_panen
                   WHERE instalasi.id_user IS NULL OR users.status_akun = 'mitra_aktif'
                   ORDER BY (stok_tersedia > 0) DESC, (users.paket_langganan = 'pro') DESC, panen.tgl_panen DESC, panen.id_panen DESC";
@@ -213,8 +135,7 @@ $catalog = mysqli_query($conn, $catalog_query);
                             </dl>
 
                             <?php if ($can_order): ?>
-                                <form method="post" class="customer-order-form" data-price="<?= htmlspecialchars((string) $display_price, ENT_QUOTES, 'UTF-8'); ?>">
-                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                                <form method="get" action="pelanggan_checkout.php" class="customer-order-form" data-price="<?= htmlspecialchars((string) $display_price, ENT_QUOTES, 'UTF-8'); ?>">
                                     <input type="hidden" name="id_panen" value="<?= (int) $product['id_panen']; ?>">
                                     <div class="customer-order-row">
                                         <label>Jumlah (kg)
@@ -225,7 +146,7 @@ $catalog = mysqli_query($conn, $catalog_query);
                                             <strong>Rp <?= number_format($display_price, 0, ',', '.'); ?></strong>
                                         </div>
                                     </div>
-                                    <button type="submit" name="buat_pesanan_mandiri" value="1" class="form-submit customer-order-btn">Pesan Sekarang</button>
+                                    <button type="submit" class="form-submit customer-order-btn">Checkout →</button>
                                 </form>
                             <?php else: ?>
                                 <button type="button" class="customer-order-btn" disabled><?= $available > 0 ? 'Hubungi Kebun' : 'Stok Habis'; ?></button>

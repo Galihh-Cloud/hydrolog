@@ -37,6 +37,8 @@ $has_diperbarui_pj = hydrolog_has_column($conn, 'penjualan', 'diperbarui_pada');
 $has_nama_kebun = hydrolog_has_column($conn, 'users', 'nama_kebun');
 $has_tanggapan_kp = hydrolog_has_table($conn, 'komplain_pesanan') && hydrolog_has_column($conn, 'komplain_pesanan', 'tanggapan_penjual');
 $has_dibuat_kp = hydrolog_has_table($conn, 'komplain_pesanan') && hydrolog_has_column($conn, 'komplain_pesanan', 'dibuat_pada');
+$has_status_pembayaran = hydrolog_has_column($conn, 'penjualan', 'status_pembayaran');
+$has_tabel_pembayaran = hydrolog_has_table($conn, 'pembayaran');
 
 $batas_peringatan_jumlah = 2;
 $batas_peringatan_hari   = 2;
@@ -68,6 +70,8 @@ if (isset($_GET['pesan']) && $_GET['pesan'] === 'berhasil_update') {
     $notice = 'Status pesanan berhasil diperbarui.';
 } elseif (isset($_GET['pesan']) && $_GET['pesan'] === 'berhasil_komplain') {
     $notice = 'Tanggapan dan status komplain berhasil diperbarui.';
+} elseif (isset($_GET['pesan']) && $_GET['pesan'] === 'berhasil_pembayaran') {
+    $notice = 'Status pembayaran berhasil diperbarui.';
 }
 
 // PROSES TANGGAPAN KOMPLAIN OLEH PETANI PEMILIK KEBUN
@@ -132,6 +136,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['tanggapi_komplain']))
     }
 }
 
+// PROSES VERIFIKASI PEMBAYARAN OLEH ADMIN
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['proses_pembayaran'])) {
+    $token = isset($_POST['csrf_token']) ? (string) $_POST['csrf_token'] : '';
+    $id_pembayaran = isset($_POST['id_pembayaran']) ? (int) $_POST['id_pembayaran'] : 0;
+    $keputusan = trim((string) ($_POST['keputusan'] ?? ''));
+
+    if (!hash_equals($_SESSION['csrf_token'], $token)) {
+        $error = 'Sesi formulir tidak valid.';
+    } elseif (!$is_admin) {
+        $error = 'Verifikasi pembayaran hanya dapat dilakukan oleh admin.';
+    } elseif ($id_pembayaran < 1 || !in_array($keputusan, ['Lunas', 'Gagal'], true)) {
+        $error = 'Data pembayaran tidak valid.';
+    } else {
+        mysqli_begin_transaction($conn);
+        try {
+            $cek_bayar = mysqli_prepare($conn, "SELECT id_pembayaran, id_penjualan FROM pembayaran WHERE id_pembayaran = ? AND status_bayar = 'Menunggu Verifikasi' FOR UPDATE");
+            mysqli_stmt_bind_param($cek_bayar, 'i', $id_pembayaran);
+            mysqli_stmt_execute($cek_bayar);
+            $bayar_row = mysqli_fetch_assoc(mysqli_stmt_get_result($cek_bayar));
+            mysqli_stmt_close($cek_bayar);
+            if (!$bayar_row) {
+                throw new DomainException('Pembayaran tidak ditemukan atau sudah diproses.');
+            }
+            $up_pay = mysqli_prepare($conn, "UPDATE pembayaran SET status_bayar = ?, diverifikasi_pada = NOW() WHERE id_pembayaran = ?");
+            mysqli_stmt_bind_param($up_pay, 'si', $keputusan, $id_pembayaran);
+            mysqli_stmt_execute($up_pay);
+            mysqli_stmt_close($up_pay);
+            $up_sale = mysqli_prepare($conn, "UPDATE penjualan SET status_pembayaran = ? WHERE id_penjualan = ?");
+            mysqli_stmt_bind_param($up_sale, 'si', $keputusan, $bayar_row['id_penjualan']);
+            mysqli_stmt_execute($up_sale);
+            mysqli_stmt_close($up_sale);
+            mysqli_commit($conn);
+            header('Location: pesanan.php?pesan=berhasil_pembayaran');
+            exit;
+        } catch (DomainException $exception) {
+            mysqli_rollback($conn);
+            $error = $exception->getMessage();
+        } catch (Throwable $exception) {
+            mysqli_rollback($conn);
+            error_log('Gagal verifikasi pembayaran: ' . $exception->getMessage());
+            $error = 'Status pembayaran gagal diperbarui.';
+        }
+    }
+}
+
 // PROSES UPDATE STATUS PESANAN
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_pesanan'])) {
     $token = isset($_POST['csrf_token']) ? (string) $_POST['csrf_token'] : '';
@@ -168,27 +217,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_pesanan'])) {
         if (!$boleh_update) {
             $error = 'Anda tidak memiliki akses untuk mengubah pesanan ini.';
         } else {
-            $query_update = 'UPDATE penjualan
-                             SET status_pesanan = ?, kurir_pengiriman = ?, nomor_resi = ?, catatan_pengiriman = ?
-                             WHERE id_penjualan = ?';
-            $statement = mysqli_prepare($conn, $query_update);
-            $kurir_val = $kurir === '' ? null : $kurir;
-            $resi_val = $resi === '' ? null : $resi;
-            $catatan_val = $catatan === '' ? null : $catatan;
-            if ($statement) {
-                mysqli_stmt_bind_param($statement, 'ssssi', $status, $kurir_val, $resi_val, $catatan_val, $id_penjualan);
-                if (mysqli_stmt_execute($statement)) {
-                    mysqli_stmt_close($statement);
-                    header('Location: pesanan.php?pesan=berhasil_update');
-                    exit;
+            $bayar_row = null;
+            if ($has_tabel_pembayaran && $has_status_pembayaran) {
+                $bayar_stmt = mysqli_prepare($conn, "SELECT p.status_pembayaran, (SELECT pb.metode_pembayaran FROM pembayaran pb WHERE pb.id_penjualan = p.id_penjualan ORDER BY pb.id_pembayaran DESC LIMIT 1) AS metode_terakhir FROM penjualan p WHERE p.id_penjualan = ?");
+                if ($bayar_stmt) {
+                    mysqli_stmt_bind_param($bayar_stmt, 'i', $id_penjualan);
+                    mysqli_stmt_execute($bayar_stmt);
+                    $bayar_row = mysqli_fetch_assoc(mysqli_stmt_get_result($bayar_stmt));
+                    mysqli_stmt_close($bayar_stmt);
                 }
-                mysqli_stmt_close($statement);
             }
-            $error = 'Gagal memperbarui pesanan.';
+            $is_cod = (($bayar_row['metode_terakhir'] ?? '') === 'COD - Bayar di Tempat');
+            if (in_array($status, ['Dikemas', 'Dikirim'], true) && $bayar_row && (($bayar_row['status_pembayaran'] ?? '') !== 'Lunas') && !$is_cod) {
+                $error = 'Pesanan belum lunas sehingga belum dapat dikemas/dikirim. Selesaikan verifikasi pembayaran terlebih dahulu.';
+            } else {
+                $query_update = 'UPDATE penjualan
+                                 SET status_pesanan = ?, kurir_pengiriman = ?, nomor_resi = ?, catatan_pengiriman = ?
+                                 WHERE id_penjualan = ?';
+                $statement = mysqli_prepare($conn, $query_update);
+                $kurir_val = $kurir === '' ? null : $kurir;
+                $resi_val = $resi === '' ? null : $resi;
+                $catatan_val = $catatan === '' ? null : $catatan;
+                if ($statement) {
+                    mysqli_stmt_bind_param($statement, 'ssssi', $status, $kurir_val, $resi_val, $catatan_val, $id_penjualan);
+                    if (mysqli_stmt_execute($statement)) {
+                        mysqli_stmt_close($statement);
+                        header('Location: pesanan.php?pesan=berhasil_update');
+                        exit;
+                    }
+                    mysqli_stmt_close($statement);
+                }
+                $error = 'Gagal memperbarui pesanan.';
+            }
         }
     }
 }
 
+$select_status_bayar = $has_status_pembayaran ? "COALESCE(penjualan.status_pembayaran, 'Belum Dibayar')" : "'Belum Dibayar'";
 $select_layanan = $has_biaya_layanan ? 'COALESCE(penjualan.biaya_layanan, 0)' : '0';
 $select_komisi = $has_komisi_platform ? 'COALESCE(penjualan.komisi_platform, 0)' : '0';
 $select_diperbarui = $has_diperbarui_pj ? 'COALESCE(penjualan.diperbarui_pada, penjualan.tanggal)' : 'penjualan.tanggal';
@@ -198,6 +263,7 @@ if ($is_admin) {
     $query_orders = "SELECT penjualan.id_penjualan,
                             penjualan.tanggal,
                             penjualan.status_pesanan,
+                            {$select_status_bayar} AS status_pembayaran,
                             penjualan.kurir_pengiriman,
                             penjualan.nomor_resi,
                             penjualan.catatan_pengiriman,
@@ -225,6 +291,7 @@ if ($is_admin) {
     $query_orders = "SELECT penjualan.id_penjualan,
                             penjualan.tanggal,
                             penjualan.status_pesanan,
+                            {$select_status_bayar} AS status_pembayaran,
                             penjualan.kurir_pengiriman,
                             penjualan.nomor_resi,
                             penjualan.catatan_pengiriman,
@@ -575,7 +642,41 @@ if ($unanswered_count >= $batas_beku_jumlah || $max_overdue_days >= $batas_beku_
 
             <div class="dashboard-section-heading" style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:16px;">
                 <div>
-                    <h2>Daftar Pesanan Masuk (<?= count($filtered_orders_list); ?>)</h2>
+                    <?php if ($is_admin && $has_tabel_pembayaran): ?>
+            <?php
+            $bayar_result = mysqli_query($conn, "SELECT pb.id_pembayaran, pb.id_penjualan, pb.metode_pembayaran, pb.nominal_bayar, pb.bukti_bayar, pb.dibayar_pada, pel.nama_pelanggan FROM pembayaran pb JOIN penjualan pj ON pj.id_penjualan = pb.id_penjualan LEFT JOIN pelanggan pel ON pel.id_pelanggan = pj.id_pelanggan WHERE pb.status_bayar = 'Menunggu Verifikasi' ORDER BY pb.dibayar_pada ASC");
+            $bayar_rows = $bayar_result ? mysqli_fetch_all($bayar_result, MYSQLI_ASSOC) : [];
+            ?>
+            <section style="margin-bottom:28px;" aria-label="Verifikasi pembayaran">
+                <h2>Verifikasi Pembayaran (<?= count($bayar_rows); ?>)</h2>
+                <?php if (!$bayar_rows): ?>
+                    <article class="dashboard-panel customer-empty">
+                        <h3>Tidak ada pembayaran menunggu verifikasi</h3>
+                        <p>Bukti pembayaran dari pelanggan akan muncul di sini untuk diperiksa.</p>
+                    </article>
+                <?php else: ?>
+                    <div class="admin-order-list">
+                        <?php foreach ($bayar_rows as $pb): ?>
+                            <article class="dashboard-panel" style="padding:18px 20px; border-left:5px solid #f8b927;">
+                                <h3 style="margin:0 0 6px;">Pembayaran #<?= (int) $pb['id_pembayaran']; ?> · Pesanan #<?= (int) $pb['id_penjualan']; ?> · <?= htmlspecialchars((string) ($pb['nama_pelanggan'] ?? 'Pelanggan'), ENT_QUOTES, 'UTF-8'); ?></h3>
+                                <p style="margin:0 0 6px;">Nominal <strong>Rp <?= number_format((float) $pb['nominal_bayar'], 0, ',', '.'); ?></strong> · <?= htmlspecialchars((string) $pb['metode_pembayaran'], ENT_QUOTES, 'UTF-8'); ?> · Dibayar <?= $pb['dibayar_pada'] ? date('d/m/Y H:i', strtotime($pb['dibayar_pada'])) : '-'; ?></p>
+                                <?php if (!empty($pb['bukti_bayar'])): ?>
+                                    <p style="margin:0 0 6px;"><a href="../assets/images/bukti_bayar/<?= htmlspecialchars((string) $pb['bukti_bayar'], ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener">Lihat Bukti Pembayaran</a></p>
+                                <?php endif; ?>
+                                <form method="post" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+                                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+                                    <input type="hidden" name="id_pembayaran" value="<?= (int) $pb['id_pembayaran']; ?>">
+                                    <button class="form-submit" type="submit" name="keputusan" value="Lunas">Setujui (Lunas)</button>
+                                    <button class="remove-sale-line" type="submit" name="keputusan" value="Gagal">Tolak Pembayaran</button>
+                                </form>
+                            </article>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
+            </section>
+            <?php endif; ?>
+
+            <h2>Daftar Pesanan Masuk (<?= count($filtered_orders_list); ?>)</h2>
                     <p>Perbarui status pesanan, kurir pengiriman, dan nomor resi untuk pelanggan.</p>
                 </div>
                 <form method="get" class="catalog-toolbar" style="margin:0;">
@@ -617,6 +718,7 @@ if ($unanswered_count >= $batas_beku_jumlah || $max_overdue_days >= $batas_beku_
                                     <h2>Pesanan #<?= (int) ($order['id_penjualan'] ?? 0); ?> · <?= htmlspecialchars((string) ($order['nama_pelanggan'] ?? 'Pelanggan'), ENT_QUOTES, 'UTF-8'); ?></h2>
                                     <p><?= htmlspecialchars($ord_tgl_fmt, ENT_QUOTES, 'UTF-8'); ?> · <?= number_format((float) ($order['total_berat'] ?? 0), 2, ',', '.'); ?> kg · Kebun: <strong><?= htmlspecialchars((string) (($order['kebun_asal'] ?? '') ?: 'Kebun Utama'), ENT_QUOTES, 'UTF-8'); ?></strong></p>
                                     <p><strong>Kontak &amp; Alamat Pembeli:</strong> <?= htmlspecialchars((string) (($order['kontak'] ?? '') ?: '-'), ENT_QUOTES, 'UTF-8'); ?> · <?= htmlspecialchars((string) (($order['alamat'] ?? '') ?: 'Alamat belum diisi'), ENT_QUOTES, 'UTF-8'); ?></p>
+                                    <p><strong>Pembayaran:</strong> <?= htmlspecialchars((string) ($order['status_pembayaran'] ?? 'Belum Dibayar'), ENT_QUOTES, 'UTF-8'); ?></p>
                                 </div>
                                 <div class="admin-order-total-wrap">
                                     <strong class="customer-order-total">Rp <?= number_format($subtotal_produk, 0, ',', '.'); ?></strong>

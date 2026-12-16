@@ -31,14 +31,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['konfirmasi_diterima']
     } elseif ($id_penjualan_terima < 1) {
         $order_error = 'Pesanan tidak valid.';
     } else {
-        $stmt_terima = mysqli_prepare(
-            $conn,
-            "UPDATE penjualan SET status_pesanan = 'Diterima' WHERE id_penjualan = ? AND id_pelanggan = ? AND status_pesanan = 'Dikirim'"
-        );
-        mysqli_stmt_bind_param($stmt_terima, 'ii', $id_penjualan_terima, $id_pelanggan);
-        mysqli_stmt_execute($stmt_terima);
-        $updated = mysqli_stmt_affected_rows($stmt_terima) === 1;
-        mysqli_stmt_close($stmt_terima);
+        $updated = false;
+        mysqli_begin_transaction($conn);
+        try {
+            $stmt_terima = mysqli_prepare(
+                $conn,
+                "UPDATE penjualan SET status_pesanan = 'Diterima' WHERE id_penjualan = ? AND id_pelanggan = ? AND status_pesanan = 'Dikirim'"
+            );
+            mysqli_stmt_bind_param($stmt_terima, 'ii', $id_penjualan_terima, $id_pelanggan);
+            mysqli_stmt_execute($stmt_terima);
+            $updated = mysqli_stmt_affected_rows($stmt_terima) === 1;
+            mysqli_stmt_close($stmt_terima);
+
+            if ($updated) {
+                $cek_metode = mysqli_prepare(
+                    $conn,
+                    "SELECT pb.id_pembayaran, pb.metode_pembayaran FROM pembayaran pb
+                     JOIN penjualan pj ON pj.id_penjualan = pb.id_penjualan
+                     WHERE pb.id_penjualan = ? AND pj.id_pelanggan = ?
+                     ORDER BY pb.id_pembayaran DESC LIMIT 1"
+                );
+                mysqli_stmt_bind_param($cek_metode, 'ii', $id_penjualan_terima, $id_pelanggan);
+                mysqli_stmt_execute($cek_metode);
+                $pay_row = mysqli_fetch_assoc(mysqli_stmt_get_result($cek_metode));
+                mysqli_stmt_close($cek_metode);
+
+                if ($pay_row && ($pay_row['metode_pembayaran'] ?? '') === 'COD - Bayar di Tempat') {
+                    $up_pay = mysqli_prepare($conn, "UPDATE pembayaran SET status_bayar = 'Lunas', dibayar_pada = NOW(), diverifikasi_pada = NOW() WHERE id_pembayaran = ?");
+                    mysqli_stmt_bind_param($up_pay, 'i', $pay_row['id_pembayaran']);
+                    mysqli_stmt_execute($up_pay);
+                    mysqli_stmt_close($up_pay);
+                    $up_sale = mysqli_prepare($conn, "UPDATE penjualan SET status_pembayaran = 'Lunas' WHERE id_penjualan = ? AND id_pelanggan = ?");
+                    mysqli_stmt_bind_param($up_sale, 'ii', $id_penjualan_terima, $id_pelanggan);
+                    mysqli_stmt_execute($up_sale);
+                    mysqli_stmt_close($up_sale);
+                }
+            }
+            mysqli_commit($conn);
+        } catch (Throwable $exception) {
+            mysqli_rollback($conn);
+            error_log('Gagal konfirmasi penerimaan: ' . $exception->getMessage());
+            $updated = false;
+        }
 
         if ($updated) {
             header('Location: pelanggan_pesanan.php?pesan=berhasil_diterima');
@@ -184,6 +218,13 @@ mysqli_stmt_close($stmt_komplain);
                                             </div>
                                         </div>
                                     <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if (($order['status_pembayaran'] ?? 'Belum Dibayar') !== 'Lunas' && $order['status'] !== 'Dibatalkan'): ?>
+                                <div class="customer-order-confirm">
+                                    <p>Status pembayaran: <strong><?= htmlspecialchars($order['status_pembayaran'] ?? 'Belum Dibayar', ENT_QUOTES, 'UTF-8'); ?></strong> — selesaikan pembayaran agar pesanan dapat diproses dan dikirim.</p>
+                                    <a href="pelanggan_pembayaran.php?id_penjualan=<?= (int) $id_penjualan; ?>" class="dashboard-primary-action">Bayar Sekarang</a>
                                 </div>
                             <?php endif; ?>
 

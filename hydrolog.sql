@@ -272,6 +272,7 @@ CREATE TABLE `panen` (
   `berat_kg` decimal(10,2) NOT NULL,
   `grade` varchar(20) DEFAULT NULL,
   `harga_per_kg` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `diperbarui_pada` datetime DEFAULT NULL,
   `id_batch` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -344,6 +345,7 @@ CREATE TABLE `penjualan` (
   `id_pelanggan` int NOT NULL,
   `id_user` int DEFAULT NULL,
   `status_pesanan` varchar(30) NOT NULL DEFAULT 'Diproses',
+  `status_pembayaran` enum('Belum Dibayar','Menunggu Verifikasi','Lunas','Gagal','Kedaluwarsa') NOT NULL DEFAULT 'Belum Dibayar',
   `kurir_pengiriman` varchar(100) DEFAULT NULL,
   `nomor_resi` varchar(100) DEFAULT NULL,
   `catatan_pengiriman` varchar(255) DEFAULT NULL,
@@ -356,11 +358,42 @@ CREATE TABLE `penjualan` (
 -- Dumping data for table `penjualan`
 --
 
-INSERT INTO `penjualan` (`id_penjualan`, `tanggal`, `id_pelanggan`, `id_user`, `status_pesanan`, `kurir_pengiriman`, `nomor_resi`, `catatan_pengiriman`, `biaya_layanan`, `komisi_platform`, `diperbarui_pada`) VALUES
-(1, '2026-12-01 14:00:00', 1, 2, 'Diproses', NULL, NULL, NULL, '2000.00', '0.00', '2026-12-06 10:08:43'),
-(2, '2026-12-02 10:30:00', 2, 2, 'Diproses', NULL, NULL, NULL, '2000.00', '0.00', '2026-12-06 10:08:43'),
-(3, '2026-12-06 03:22:00', 1, 1, 'Dikirim', 'Kurir Internal', 'HDL-20261206-03', NULL, '2000.00', '0.00', '2026-12-06 10:34:11'),
-(4, '2026-12-06 19:16:31', 1, 1, 'Dikirim', 'JNE', 'HDL-20261206-03', NULL, '2000.00', '0.00', '2026-12-06 19:17:49');
+INSERT INTO `penjualan` (`id_penjualan`, `tanggal`, `id_pelanggan`, `id_user`, `status_pesanan`, `status_pembayaran`, `kurir_pengiriman`, `nomor_resi`, `catatan_pengiriman`, `biaya_layanan`, `komisi_platform`, `diperbarui_pada`) VALUES
+(1, '2026-12-01 14:00:00', 1, 2, 'Diproses', 'Lunas', NULL, NULL, NULL, '2000.00', '0.00', '2026-12-06 10:08:43'),
+(2, '2026-12-02 10:30:00', 2, 2, 'Diproses', 'Lunas', NULL, NULL, NULL, '2000.00', '0.00', '2026-12-06 10:08:43'),
+(3, '2026-12-06 03:22:00', 1, 1, 'Dikirim', 'Lunas', 'Kurir Internal', 'HDL-20261206-03', NULL, '2000.00', '0.00', '2026-12-06 10:34:11'),
+(4, '2026-12-06 19:16:31', 1, 1, 'Dikirim', 'Lunas', 'JNE', 'HDL-20261206-03', NULL, '2000.00', '0.00', '2026-12-06 19:17:49');
+
+--
+-- Table structure for table `pembayaran`
+--
+
+CREATE TABLE `pembayaran` (
+  `id_pembayaran` int NOT NULL AUTO_INCREMENT,
+  `id_penjualan` int NOT NULL,
+  `metode_pembayaran` varchar(50) NOT NULL,
+  `nominal_bayar` decimal(12,2) NOT NULL,
+  `status_bayar` enum('Belum Dibayar','Menunggu Verifikasi','Lunas','Gagal','Kedaluwarsa') NOT NULL DEFAULT 'Belum Dibayar',
+  `bukti_bayar` varchar(255) DEFAULT NULL,
+  `nomor_referensi` varchar(100) DEFAULT NULL,
+  `batas_bayar` datetime DEFAULT NULL,
+  `dibayar_pada` datetime DEFAULT NULL,
+  `diverifikasi_pada` datetime DEFAULT NULL,
+  `dibuat_pada` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_pembayaran`),
+  KEY `idx_pembayaran_penjualan` (`id_penjualan`),
+  CONSTRAINT `fk_pembayaran_penjualan` FOREIGN KEY (`id_penjualan`) REFERENCES `penjualan` (`id_penjualan`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `pembayaran`
+--
+
+INSERT INTO `pembayaran` (`id_pembayaran`, `id_penjualan`, `metode_pembayaran`, `nominal_bayar`, `status_bayar`, `bukti_bayar`, `nomor_referensi`, `batas_bayar`, `dibayar_pada`, `diverifikasi_pada`, `dibuat_pada`) VALUES
+(1, 1, 'Transfer Bank (BCA / BRI / BSI)', '442000.00', 'Lunas', NULL, NULL, NULL, '2026-12-01 14:00:00', NULL, '2026-12-01 14:00:00'),
+(2, 2, 'Transfer Bank (BCA / BRI / BSI)', '187000.00', 'Lunas', NULL, NULL, NULL, '2026-12-02 10:30:00', NULL, '2026-12-02 10:30:00'),
+(3, 3, 'Transfer Bank (BCA / BRI / BSI)', '52000.00', 'Lunas', NULL, NULL, NULL, '2026-12-06 03:22:00', NULL, '2026-12-06 03:22:00'),
+(4, 4, 'Transfer Bank (BCA / BRI / BSI)', '32000.00', 'Lunas', NULL, NULL, NULL, '2026-12-06 19:16:31', NULL, '2026-12-06 19:16:31');
 
 -- --------------------------------------------------------
 
